@@ -8,8 +8,9 @@ import {
   DialogTitle,
   Typography,
 } from "@mui/material";
-
 import { COLORS } from "@/shared/theme/colors";
+import CancelButton from "./CancelButton";
+
 interface ConfirmDialogProps {
   open: boolean;
   title: string;
@@ -32,10 +33,10 @@ const ConfirmDialog = ({
   <Dialog open={open} onClose={onClose} maxWidth="xs">
     <DialogTitle>{title}</DialogTitle>
     <DialogContent>
-      <Typography>{message}</Typography>
+      <Typography sx={{ textAlign: "center" }}>{message}</Typography>
     </DialogContent>
     <DialogActions>
-      <Button onClick={onClose}>Cancelar</Button>
+      <CancelButton onClick={onClose} />
       <Button
         onClick={onConfirm}
         variant="contained"

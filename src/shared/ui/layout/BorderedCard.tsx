@@ -4,7 +4,7 @@ const BorderedCard = ({ sx, ...props }: CardProps) => (
   <Card
     {...props}
     sx={[
-      { borderRadius: 3, border: 1, borderColor: "divider" },
+      { border: 1, borderColor: "divider", boxShadow: "none" },
       ...(Array.isArray(sx) ? sx : [sx]),
     ]}
   />

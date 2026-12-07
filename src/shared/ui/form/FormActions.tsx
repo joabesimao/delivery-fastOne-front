@@ -1,6 +1,5 @@
 import { Box, Button, CircularProgress, Divider } from "@mui/material";
-
-import { COLORS } from "@/shared/theme/colors";
+import CancelButton from "@/shared/ui/dialogs/CancelButton";
 interface FormActionsProps {
   submitting: boolean;
   submitLabel?: string;
@@ -27,13 +26,11 @@ const FormActions = ({
       }}
     >
       {onCancel && (
-        <Button
+        <CancelButton
           onClick={onCancel}
           disabled={submitting}
-          sx={{ textTransform: "none", width: { xs: "100%", sm: "auto" } }}
-        >
-          Cancelar
-        </Button>
+          sx={{ width: { xs: "100%", sm: "auto" } }}
+        />
       )}
       {resetLabel && (
         <Button
@@ -42,7 +39,6 @@ const FormActions = ({
           color="inherit"
           disabled={submitting}
           sx={{
-            textTransform: "none",
             borderColor: "divider",
             color: "text.secondary",
             width: { xs: "100%", sm: "auto" },
@@ -56,9 +52,6 @@ const FormActions = ({
         variant="contained"
         disabled={submitting}
         sx={{
-          textTransform: "none",
-          bgcolor: COLORS.brand,
-          "&:hover": { bgcolor: COLORS.brandHover },
           width: { xs: "100%", sm: "auto" },
         }}
         startIcon={

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { Box, Typography } from "@mui/material";
-import { useSurfaceColors } from "@/shared/theme/useSurfaceColors";
+import { Box } from "@mui/material";
+import FieldLabel from "@/shared/ui/form/FieldLabel";
 
 interface SurfaceFilterProps {
   label: string;
@@ -9,15 +9,9 @@ interface SurfaceFilterProps {
 }
 
 const SurfaceFilter = ({ label, minWidth, children }: SurfaceFilterProps) => {
-  const colors = useSurfaceColors();
   return (
     <Box flex="1" minWidth={minWidth}>
-      <Typography
-        variant="caption"
-        sx={{ color: colors.label, fontWeight: 600, mb: 0.5, display: "block" }}
-      >
-        {label}
-      </Typography>
+      <FieldLabel label={label} />
       {children}
     </Box>
   );

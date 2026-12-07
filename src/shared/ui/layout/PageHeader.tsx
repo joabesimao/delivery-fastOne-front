@@ -28,11 +28,10 @@ const PageHeader = ({
       {icon && (
         <Avatar
           sx={{
-            width: 56,
-            height: 56,
+            width: 44,
+            height: 44,
             bgcolor: "primary.main",
             color: "primary.contrastText",
-            boxShadow: 3,
           }}
         >
           {icon}
@@ -49,7 +48,11 @@ const PageHeader = ({
           />
         )}
         <Stack direction="row" spacing={1.25} alignItems="center">
-          <Typography variant="h4" component="h1" sx={{ fontWeight: 800 }}>
+          <Typography
+            variant="h5"
+            component="h1"
+            sx={{ fontSize: 24, fontWeight: 600 }}
+          >
             {title}
           </Typography>
           {badge !== undefined && (
@@ -57,7 +60,7 @@ const PageHeader = ({
               label={badge}
               size="small"
               color="primary"
-              sx={{ fontWeight: 800, "& .MuiChip-label": { px: 1.1 } }}
+              sx={{ fontWeight: 600, "& .MuiChip-label": { px: 1.1 } }}
             />
           )}
         </Stack>

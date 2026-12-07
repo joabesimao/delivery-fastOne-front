@@ -17,10 +17,6 @@ const FormCard = ({ title, onBack, maxWidth, children }: FormCardProps) => (
       width: "100%",
       ...(maxWidth && { maxWidth, mx: "auto" }),
       bgcolor: "background.paper",
-      border: "1px solid",
-      borderColor: "divider",
-      borderRadius: 3,
-      backdropFilter: "blur(2px)",
     }}
   >
     <Box
@@ -38,7 +34,7 @@ const FormCard = ({ title, onBack, maxWidth, children }: FormCardProps) => (
       ) : (
         <Box sx={{ width: 32 }} />
       )}
-      <Typography variant="h6" fontWeight={700} sx={{ color: "text.primary" }}>
+      <Typography variant="h6" fontWeight={600} sx={{ color: "text.primary" }}>
         {title}
       </Typography>
       <Box sx={{ width: 32 }} />

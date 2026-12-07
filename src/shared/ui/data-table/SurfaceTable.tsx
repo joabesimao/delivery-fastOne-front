@@ -32,15 +32,12 @@ const SurfaceTable = <T,>({
     <TableContainer>
       <Table size="small">
         <TableHead>
-          <TableRow sx={{ bgcolor: colors.headerBg }}>
+          <TableRow>
             {columns.map((column) => (
               <TableCell
                 key={column.key}
                 sx={{
-                  color: colors.label,
-                  fontWeight: 700,
-                  fontSize: 12,
-                  letterSpacing: 0.3,
+                  color: colors.textPrimary,
                   py: 1.5,
                   borderColor: colors.border,
                   whiteSpace: "nowrap",
@@ -83,8 +80,7 @@ const SurfaceTable = <T,>({
                     },
                     "& td": {
                       borderColor: colors.border,
-                      fontSize: 13,
-                      py: 1.2,
+                      py: 1.5,
                     },
                   }}
                 >

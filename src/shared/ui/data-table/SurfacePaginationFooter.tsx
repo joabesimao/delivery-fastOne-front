@@ -25,9 +25,10 @@ const SurfacePaginationFooter = ({
       alignItems="center"
       justifyContent="space-between"
       px={3}
+      py={0.5}
       sx={{ borderTop: `1px solid ${colors.border}` }}
     >
-      <Typography sx={{ fontSize: 13, color: colors.textSecondary }}>
+      <Typography sx={{ fontSize: 15, color: colors.textSecondary }}>
         Total: {total} registro{total !== 1 ? "s" : ""}
       </Typography>
       <TablePagination
@@ -40,8 +41,9 @@ const SurfacePaginationFooter = ({
         }
         sx={{
           "& .MuiTablePagination-toolbar": { minHeight: 48 },
-          "& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows":
-            { fontSize: 12, color: colors.textSecondary },
+          "& .MuiTablePagination-actions .MuiIconButton-root": {
+            borderRadius: "50%",
+          },
           color: colors.textSecondary,
         }}
       />
