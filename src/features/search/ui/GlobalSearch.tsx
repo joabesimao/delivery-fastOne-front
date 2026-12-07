@@ -14,7 +14,11 @@ import { hasAnyResult, isSearchable } from "../domain/searchResults";
 import { useGlobalSearch } from "../application/useGlobalSearch";
 import SearchResultsList from "./SearchResultsList";
 
-const GlobalSearch = () => {
+interface GlobalSearchProps {
+  width?: number | string;
+}
+
+const GlobalSearch = ({ width }: GlobalSearchProps) => {
   const navigate = useNavigate();
   const [term, setTerm] = useState("");
   const [open, setOpen] = useState(false);
@@ -31,7 +35,15 @@ const GlobalSearch = () => {
     <ClickAwayListener onClickAway={() => setOpen(false)}>
       <Box
         ref={setAnchorEl}
-        sx={{ flex: 1, minWidth: 0, display: { xs: "none", sm: "block" } }}
+        sx={{
+          ...(width === undefined
+            ? { flex: 1, minWidth: 0 }
+            : { width, flexShrink: 0 }),
+          display:
+            width === undefined
+              ? { xs: "none", sm: "block" }
+              : { xs: "none", md: "block" },
+        }}
       >
         <SearchField
           fullWidth
@@ -53,6 +65,7 @@ const GlobalSearch = () => {
           sx={{
             zIndex: (t) => t.zIndex.drawer + 2,
             width: anchorEl?.clientWidth,
+            minWidth: 360,
           }}
         >
           <Paper

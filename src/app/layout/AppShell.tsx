@@ -8,6 +8,7 @@ import {
   Stack,
   Toolbar,
   Tooltip,
+  Typography,
   useMediaQuery,
   useTheme,
 } from "@mui/material";
@@ -25,15 +26,23 @@ import { useRefreshActiveQueries } from "@/shared/lib/query/useRefreshActiveQuer
 import { session } from "@/shared/session/session";
 import useThemeMode from "@/shared/theme/useThemeMode";
 import { buildNavItems } from "./navigation/navItems";
-import SideNav from "./SideNav";
-
-const DRAWER_WIDTH = 272;
+import SideNav, {
+  SIDENAV_COLLAPSED_WIDTH,
+  SIDENAV_EXPANDED_WIDTH,
+} from "./SideNav";
+import useRouteTitle from "./useRouteTitle";
 
 const AppShell = ({ children }: { children?: ReactNode }) => {
   const theme = useTheme();
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const isDesktop = useMediaQuery(theme.breakpoints.up("md"));
+  const isDesktop = useMediaQuery(theme.breakpoints.up("md"), {
+    noSsr: true,
+  });
+  const canHover = !useMediaQuery("(hover: none)", { noSsr: true });
+  const isRail = isDesktop && canHover;
+  const title = useRouteTitle();
+  const isDark = theme.palette.mode === "dark";
   const { mode, toggleMode } = useThemeMode();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [sessionUser] = useState(session.getUser);
@@ -60,26 +69,42 @@ const AppShell = ({ children }: { children?: ReactNode }) => {
     >
       <AppBar
         position="fixed"
-        color="default"
+        color="inherit"
         elevation={0}
         sx={{
           zIndex: (t) => t.zIndex.drawer + 1,
-          width: { md: `calc(100% - ${DRAWER_WIDTH}px)` },
-          ml: { md: `${DRAWER_WIDTH}px` },
+          width: isRail ? `calc(100% - ${SIDENAV_COLLAPSED_WIDTH}px)` : "100%",
+          ml: isRail ? `${SIDENAV_COLLAPSED_WIDTH}px` : 0,
+          bgcolor: "background.paper",
+          color: "text.primary",
+          backgroundImage: "none",
+          boxShadow: isDark
+            ? "0 4px 12px rgba(0,0,0,0.4)"
+            : "0 4px 10px rgba(0,0,0,0.06)",
+          borderBottom: isDark ? `1px solid ${theme.palette.divider}` : "none",
         }}
       >
         <Toolbar sx={{ minHeight: 72, px: { xs: 1.5, sm: 3 }, gap: 1.25 }}>
-          <IconButton
-            onClick={() => setMobileOpen(!mobileOpen)}
-            aria-label="Abrir menu"
-            sx={{ display: { md: "none" } }}
+          {isRail ? null : (
+            <IconButton
+              onClick={() => setMobileOpen(!mobileOpen)}
+              aria-label="Abrir menu"
+            >
+              <MenuRoundedIcon />
+            </IconButton>
+          )}
+
+          <Typography
+            component="h1"
+            noWrap
+            sx={{ fontSize: { xs: 20, md: 24 }, fontWeight: 700, minWidth: 0 }}
           >
-            <MenuRoundedIcon />
-          </IconButton>
+            {title}
+          </Typography>
 
-          <GlobalSearch />
+          <Box sx={{ flexGrow: 1 }} />
 
-          <Box sx={{ flexGrow: { xs: 1, sm: 0 } }} />
+          <GlobalSearch width={240} />
 
           <Stack direction="row" spacing={0.25} alignItems="center">
             <Tooltip title="Atualizar">
@@ -117,35 +142,42 @@ const AppShell = ({ children }: { children?: ReactNode }) => {
         </Toolbar>
       </AppBar>
 
-      <Drawer
-        variant={isDesktop ? "permanent" : "temporary"}
-        open={isDesktop ? true : mobileOpen}
-        onClose={() => setMobileOpen(false)}
-        sx={{
-          width: DRAWER_WIDTH,
-          flexShrink: 0,
-          "& .MuiDrawer-paper": {
-            width: DRAWER_WIDTH,
-            boxSizing: "border-box",
-            border: "none",
-            borderRight: `1px solid ${theme.palette.divider}`,
-          },
-        }}
-      >
+      {isRail ? (
         <SideNav
           items={navItems}
           pathname={pathname}
           onNavigate={handleNavigate}
         />
-      </Drawer>
+      ) : (
+        <Drawer
+          variant="temporary"
+          open={mobileOpen}
+          onClose={() => setMobileOpen(false)}
+          sx={{
+            zIndex: (t) => t.zIndex.drawer + 3,
+            "& .MuiDrawer-paper": {
+              width: SIDENAV_EXPANDED_WIDTH,
+              boxSizing: "border-box",
+              border: "none",
+            },
+          }}
+        >
+          <SideNav
+            variant="drawer"
+            items={navItems}
+            pathname={pathname}
+            onNavigate={handleNavigate}
+          />
+        </Drawer>
+      )}
 
       <Box
         component="main"
         sx={{
           flexGrow: 1,
           minWidth: 0,
-          pt: "88px",
-          px: { xs: 1.5, sm: 3 },
+          pt: "96px",
+          px: 3,
           pb: { xs: 3, md: 4 },
         }}
       >

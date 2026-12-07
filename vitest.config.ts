@@ -4,6 +4,8 @@ import viteConfig from "./vite.config";
 process.env.TZ = "America/Sao_Paulo";
 
 const domTests = [
+  "src/app/layout/*.test.{ts,tsx}",
+  "src/app/router/*.test.{ts,tsx}",
   "src/features/*/application/**/*.test.{ts,tsx}",
   "src/features/*/ui/**/*.test.{ts,tsx}",
   "src/shared/lib/hooks/**/*.test.{ts,tsx}",

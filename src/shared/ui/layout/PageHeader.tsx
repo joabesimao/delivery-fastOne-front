@@ -50,7 +50,7 @@ const PageHeader = ({
         <Stack direction="row" spacing={1.25} alignItems="center">
           <Typography
             variant="h5"
-            component="h1"
+            component="h2"
             sx={{ fontSize: 24, fontWeight: 600 }}
           >
             {title}
