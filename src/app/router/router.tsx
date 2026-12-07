@@ -7,6 +7,7 @@ import MaintenancePage from "@/shared/ui/MaintenancePage";
 import PageLoader from "@/shared/ui/PageLoader";
 import LocationsLayout from "../layout/LocationsLayout";
 import ProtectedLayout from "../layout/ProtectedLayout";
+import type { RouteHandle } from "./routeHandle";
 import { PublicOnlyRoute, RequireAuth, RequireRole } from "./guards";
 
 const LoginPage = lazy(() => import("@/features/auth/ui/pages/LoginPage"));
@@ -65,6 +66,10 @@ const FleetSettingsPage = lazy(
 );
 const ChatPage = lazy(() => import("@/features/chat/ui/pages/ChatPage"));
 
+const titled = (title: string): { handle: RouteHandle } => ({
+  handle: { title },
+});
+
 export const router = createBrowserRouter([
   {
     element: <PublicOnlyRoute />,
@@ -83,28 +88,69 @@ export const router = createBrowserRouter([
       {
         element: <ProtectedLayout />,
         children: [
-          { path: ROUTES.dashboard, element: <DashboardPage /> },
-          { path: ROUTES.dashboardReports, element: <DashboardPage /> },
-          { path: ROUTES.clients, element: <ClientsPage /> },
+          {
+            path: ROUTES.dashboard,
+            ...titled("Dashboard"),
+            element: <DashboardPage />,
+          },
+          {
+            path: ROUTES.dashboardReports,
+            ...titled("Dashboard"),
+            element: <DashboardPage />,
+          },
+          {
+            path: ROUTES.clients,
+            ...titled("Clientes"),
+            element: <ClientsPage />,
+          },
           {
             path: ROUTES.products,
+            ...titled("Produtos"),
             element: <MaintenancePage moduleName="Produtos" />,
           },
           {
             element: <RequireRole roles={ADMIN_ROLES} />,
-            children: [{ path: ROUTES.users, element: <UsersPage /> }],
+            children: [
+              {
+                path: ROUTES.users,
+                ...titled("Usuários"),
+                element: <UsersPage />,
+              },
+            ],
           },
-          { path: ROUTES.finishDelivery, element: <FinishDeliveryPage /> },
-          { path: ROUTES.deliveryReports, element: <DeliveryReportsPage /> },
+          {
+            path: ROUTES.finishDelivery,
+            ...titled("Finalizar Entregas"),
+            element: <FinishDeliveryPage />,
+          },
+          {
+            path: ROUTES.deliveryReports,
+            ...titled("Relatórios"),
+            element: <DeliveryReportsPage />,
+          },
           {
             path: ROUTES.deliverymanReports,
+            ...titled("Ranking de Entregadores"),
             element: <DeliverymanRankingPage />,
           },
-          { path: ROUTES.deliveries, element: <DeliveriesPage /> },
-          { path: ROUTES.deliverymen, element: <DeliverymenPage /> },
-          { path: ROUTES.registerClient, element: <RegisterClientPage /> },
+          {
+            path: ROUTES.deliveries,
+            ...titled("Pedidos de Entrega"),
+            element: <DeliveriesPage />,
+          },
+          {
+            path: ROUTES.deliverymen,
+            ...titled("Entregadores"),
+            element: <DeliverymenPage />,
+          },
+          {
+            path: ROUTES.registerClient,
+            ...titled("Cadastrar Cliente"),
+            element: <RegisterClientPage />,
+          },
           {
             path: ROUTES.registerProduct,
+            ...titled("Cadastrar Produto"),
             element: <MaintenancePage moduleName="Produtos" />,
           },
           {
@@ -112,6 +158,7 @@ export const router = createBrowserRouter([
             children: [
               {
                 path: ROUTES.registerDeliveryman,
+                ...titled("Cadastrar Entregador"),
                 element: <RegisterDeliverymanPage />,
               },
             ],
@@ -119,32 +166,59 @@ export const router = createBrowserRouter([
           {
             element: <LocationsLayout />,
             children: [
-              { path: ROUTES.registerCities, element: <CitiesPage /> },
+              {
+                path: ROUTES.registerCities,
+                ...titled("Localidades"),
+                element: <CitiesPage />,
+              },
               {
                 path: ROUTES.registerNeighborhoods,
+                ...titled("Localidades"),
                 element: <NeighborhoodsPage />,
               },
             ],
           },
-          { path: ROUTES.registerVehicle, element: <VehiclesPage /> },
+          {
+            path: ROUTES.registerVehicle,
+            ...titled("Veículos"),
+            element: <VehiclesPage />,
+          },
           {
             path: ROUTES.registerOilChange,
+            ...titled("Troca de Óleo"),
             element: <RegisterOilChangePage />,
           },
           {
             path: ROUTES.registerFuelRefill,
+            ...titled("Abastecimento"),
             element: <RegisterFuelRefillPage />,
           },
-          { path: ROUTES.oilChanges, element: <OilChangesPage /> },
-          { path: ROUTES.fuelRefills, element: <FuelRefillsPage /> },
-          { path: ROUTES.visualSettings, element: <VisualSettingsPage /> },
+          {
+            path: ROUTES.oilChanges,
+            ...titled("Troca de Óleo"),
+            element: <OilChangesPage />,
+          },
+          {
+            path: ROUTES.fuelRefills,
+            ...titled("Abastecimento"),
+            element: <FuelRefillsPage />,
+          },
+          {
+            path: ROUTES.visualSettings,
+            ...titled("Configurações"),
+            element: <VisualSettingsPage />,
+          },
           {
             element: <RequireRole roles={FLEET_MANAGER_ROLES} />,
             children: [
-              { path: ROUTES.fleetSettings, element: <FleetSettingsPage /> },
+              {
+                path: ROUTES.fleetSettings,
+                ...titled("Configurações de Frota"),
+                element: <FleetSettingsPage />,
+              },
             ],
           },
-          { path: ROUTES.chat, element: <ChatPage /> },
+          { path: ROUTES.chat, ...titled("Chat"), element: <ChatPage /> },
         ],
       },
     ],
