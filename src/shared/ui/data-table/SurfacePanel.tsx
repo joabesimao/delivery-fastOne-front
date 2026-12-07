@@ -5,6 +5,7 @@ import { useSurfaceColors } from "@/shared/theme/useSurfaceColors";
 interface SurfacePanelProps {
   title: string;
   description?: string;
+  actions?: ReactNode;
   filters: ReactNode;
   loading: boolean;
   error: string | null;
@@ -15,6 +16,7 @@ interface SurfacePanelProps {
 const SurfacePanel = ({
   title,
   description,
+  actions,
   filters,
   loading,
   error,
@@ -27,38 +29,44 @@ const SurfacePanel = ({
     <Paper
       elevation={0}
       sx={{
-        borderRadius: 3,
-        border: `1px solid ${colors.border}`,
         bgcolor: colors.cardBg,
         overflow: "hidden",
       }}
     >
-      <Box px={3} py={2.5} sx={{ borderBottom: `1px solid ${colors.border}` }}>
-        <Typography
-          variant="h6"
-          fontWeight={700}
-          sx={{ color: colors.textPrimary }}
-        >
-          {title}
-        </Typography>
-        {description && (
-          <Typography
-            variant="body2"
-            sx={{ color: colors.textSecondary, mt: 0.5 }}
-          >
-            {description}
-          </Typography>
-        )}
-      </Box>
-
       <Box
         display="flex"
+        alignItems="center"
+        justifyContent="space-between"
         flexWrap="wrap"
         gap={2}
         px={3}
         py={2.5}
         sx={{ borderBottom: `1px solid ${colors.border}` }}
       >
+        <Box minWidth={0}>
+          <Typography
+            variant="h6"
+            sx={{ color: colors.textPrimary, fontSize: 18, fontWeight: 600 }}
+          >
+            {title}
+          </Typography>
+          {description && (
+            <Typography
+              variant="body2"
+              sx={{ color: colors.textSecondary, mt: 0.5 }}
+            >
+              {description}
+            </Typography>
+          )}
+        </Box>
+        {actions && (
+          <Box display="flex" gap={1.5}>
+            {actions}
+          </Box>
+        )}
+      </Box>
+
+      <Box display="flex" flexWrap="wrap" gap={2} px={3} py={2.5}>
         {filters}
       </Box>
 

@@ -9,13 +9,13 @@ import {
   TableCell,
   TableContainer,
   TableRow,
-  useTheme,
   type SxProps,
   type Theme,
 } from "@mui/material";
 import DataTableHead from "./DataTableHead";
-
 import { COLORS } from "@/shared/theme/colors";
+import { useSurfaceColors } from "@/shared/theme/useSurfaceColors";
+
 export interface DataTableColumn<T> {
   key: string;
   header: string;
@@ -42,13 +42,13 @@ const DataTable = <T,>({
   emptyMessage,
   scrollable = false,
 }: DataTableProps<T>) => {
-  const isDark = useTheme().palette.mode === "dark";
+  const colors = useSurfaceColors();
 
   if (loading) {
     return (
       <Box display="flex" justifyContent="center" mt={6}>
         <CircularProgress
-          sx={{ color: isDark ? COLORS.navySoft : COLORS.navy }}
+          sx={{ color: colors.isDark ? COLORS.navySoft : COLORS.navy }}
         />
       </Box>
     );
@@ -66,11 +66,6 @@ const DataTable = <T,>({
     <TableContainer
       component={Paper}
       sx={{
-        borderRadius: 2,
-        boxShadow: isDark
-          ? "0 2px 12px rgba(0,0,0,0.4)"
-          : "0 4px 20px rgba(0,52,89,0.10)",
-        border: isDark ? "none" : "1px solid #e2e8f0",
         ...(scrollable ? { overflowX: "auto" } : { overflow: "hidden" }),
       }}
     >
@@ -84,7 +79,7 @@ const DataTable = <T,>({
                 align="center"
                 sx={{
                   py: 5,
-                  color: isDark ? "#7C7F8E" : COLORS.slate,
+                  color: colors.textSecondary,
                   fontSize: 14,
                 }}
               >
@@ -92,27 +87,17 @@ const DataTable = <T,>({
               </TableCell>
             </TableRow>
           ) : (
-            rows.map((row, index) => (
+            rows.map((row) => (
               <TableRow
                 key={getRowId(row)}
                 hover
                 sx={{
-                  backgroundColor: isDark
-                    ? index % 2 === 0
-                      ? "#0e0f0f"
-                      : "#0f0e0e"
-                    : index % 2 === 0
-                      ? COLORS.white
-                      : "#f8fafd",
                   transition: "background-color 0.15s",
-                  "&:hover": {
-                    backgroundColor: isDark ? "#1a2535" : "#eef4fb",
-                  },
+                  "&:hover": { backgroundColor: colors.rowHover },
                   "& td": {
-                    borderColor: isDark ? "rgba(255,255,255,0.05)" : "#e2e8f0",
-                    color: isDark ? "#C8CAD4" : "#374151",
-                    fontSize: 13,
-                    py: 1.2,
+                    borderColor: colors.border,
+                    color: colors.textBody,
+                    py: 1.5,
                   },
                 }}
               >

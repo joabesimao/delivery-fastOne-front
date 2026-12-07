@@ -1,47 +1,38 @@
 import { alpha, createTheme } from "@mui/material/styles";
+import { COLORS } from "./colors";
 import type { ThemeMode } from "./ThemeModeContext";
 
 type ThemeTokens = {
   background: string;
-  backgroundAlt: string;
   surface: string;
-  surfaceAlt: string;
+  inputBackground: string;
+  inputBorder: string;
   border: string;
   textPrimary: string;
   textSecondary: string;
-  hover: string;
-  active: string;
   shadow: string;
 };
 
-const ACCENT = "#0ea5e9";
-const SECONDARY = "#0f172a";
-const TERTIARY = "#10b981";
-
 const lightTokens: ThemeTokens = {
-  background: "#f5f7fb",
-  backgroundAlt: "#eef2ff",
-  surface: "rgba(255, 255, 255, 0.92)",
-  surfaceAlt: "#ffffff",
-  border: "rgba(15, 23, 42, 0.08)",
-  textPrimary: "#0f172a",
-  textSecondary: "#64748b",
-  hover: alpha(ACCENT, 0.06),
-  active: alpha(ACCENT, 0.12),
-  shadow: "0 18px 45px rgba(15, 23, 42, 0.08)",
+  background: "#F5F7FB",
+  surface: "#FFFFFF",
+  inputBackground: "#FFFFFF",
+  inputBorder: "#E4E4E7",
+  border: "#E5E7EB",
+  textPrimary: COLORS.ink,
+  textSecondary: "#666670",
+  shadow: "0 4px 10px rgba(0, 0, 0, 0.06)",
 };
 
 const darkTokens: ThemeTokens = {
-  background: "#090c16",
-  backgroundAlt: "#111827",
-  surface: "rgba(15, 23, 42, 0.84)",
-  surfaceAlt: "#0f172a",
-  border: "rgba(148, 163, 184, 0.14)",
-  textPrimary: "#e2e8f0",
-  textSecondary: "#94a3b8",
-  hover: alpha("#ffffff", 0.04),
-  active: alpha(ACCENT, 0.2),
-  shadow: "0 22px 48px rgba(2, 6, 23, 0.48)",
+  background: "#0B1220",
+  surface: "#111827",
+  inputBackground: "#111827",
+  inputBorder: "rgba(255, 255, 255, 0.16)",
+  border: "rgba(255, 255, 255, 0.08)",
+  textPrimary: "#E5E7EB",
+  textSecondary: "#9CA3AF",
+  shadow: "0 4px 12px rgba(0, 0, 0, 0.45)",
 };
 
 const getTokens = (mode: ThemeMode) =>
@@ -49,16 +40,25 @@ const getTokens = (mode: ThemeMode) =>
 
 const createAppTheme = (mode: ThemeMode) => {
   const tokens = getTokens(mode);
+  const isDark = mode === "dark";
 
   return createTheme({
     palette: {
       mode,
-      primary: { main: ACCENT, contrastText: "#ffffff" },
-      secondary: { main: SECONDARY, contrastText: "#ffffff" },
-      success: { main: TERTIARY, contrastText: "#ffffff" },
+      primary: {
+        main: COLORS.brand,
+        dark: COLORS.brandHover,
+        light: COLORS.brandSoft,
+        contrastText: "#ffffff",
+      },
+      secondary: { main: COLORS.navy, contrastText: "#ffffff" },
+      info: { main: COLORS.info, dark: COLORS.infoHover },
+      success: { main: COLORS.success, contrastText: "#ffffff" },
+      warning: { main: COLORS.warning, dark: COLORS.warningHover },
+      error: { main: COLORS.danger, dark: COLORS.dangerHover },
       background: {
         default: tokens.background,
-        paper: tokens.surfaceAlt,
+        paper: tokens.surface,
       },
       text: {
         primary: tokens.textPrimary,
@@ -67,18 +67,18 @@ const createAppTheme = (mode: ThemeMode) => {
       divider: tokens.border,
     },
     shape: {
-      borderRadius: 16,
+      borderRadius: 4,
     },
     typography: {
       fontFamily: '"Manrope", "Roboto", "Helvetica Neue", Arial, sans-serif',
       h1: { fontWeight: 800, letterSpacing: -0.75 },
       h2: { fontWeight: 800, letterSpacing: -0.6 },
-      h3: { fontWeight: 750, letterSpacing: -0.45 },
-      h4: { fontWeight: 750, letterSpacing: -0.35 },
-      h5: { fontWeight: 700, letterSpacing: -0.25 },
-      h6: { fontWeight: 700, letterSpacing: -0.2 },
+      h3: { fontWeight: 700, letterSpacing: -0.45 },
+      h4: { fontWeight: 700, letterSpacing: -0.35 },
+      h5: { fontWeight: 600, letterSpacing: -0.2 },
+      h6: { fontWeight: 600, letterSpacing: -0.1 },
       subtitle1: { fontWeight: 600 },
-      button: { textTransform: "none", fontWeight: 700 },
+      button: { textTransform: "none", fontWeight: 600 },
     },
     components: {
       MuiCssBaseline: {
@@ -89,10 +89,6 @@ const createAppTheme = (mode: ThemeMode) => {
           },
           body: {
             backgroundColor: tokens.background,
-            backgroundImage:
-              mode === "light"
-                ? `radial-gradient(circle at top left, ${alpha(ACCENT, 0.12)} 0, transparent 36%), radial-gradient(circle at 100% 0%, ${alpha(SECONDARY, 0.1)} 0, transparent 28%), linear-gradient(180deg, ${tokens.backgroundAlt} 0%, ${tokens.background} 100%)`
-                : `radial-gradient(circle at top left, ${alpha(ACCENT, 0.16)} 0, transparent 36%), linear-gradient(180deg, #0f172a 0%, ${tokens.background} 100%)`,
             color: tokens.textPrimary,
             transition: "background-color 200ms ease, color 200ms ease",
           },
@@ -104,10 +100,9 @@ const createAppTheme = (mode: ThemeMode) => {
             background: "transparent",
           },
           "*::-webkit-scrollbar-thumb": {
-            backgroundColor:
-              mode === "dark"
-                ? "rgba(148, 163, 184, 0.3)"
-                : "rgba(100, 116, 139, 0.28)",
+            backgroundColor: isDark
+              ? "rgba(148, 163, 184, 0.3)"
+              : "rgba(100, 116, 139, 0.28)",
             borderRadius: 999,
             border: "2px solid transparent",
             backgroundClip: "content-box",
@@ -118,7 +113,7 @@ const createAppTheme = (mode: ThemeMode) => {
         styleOverrides: {
           root: {
             backgroundImage: "none",
-            backdropFilter: "blur(18px)",
+            boxShadow: "none",
             borderBottom: `1px solid ${tokens.border}`,
           },
         },
@@ -129,7 +124,7 @@ const createAppTheme = (mode: ThemeMode) => {
             backgroundImage: "none",
             backgroundColor: tokens.surface,
             borderRight: `1px solid ${tokens.border}`,
-            backdropFilter: "blur(18px)",
+            boxShadow: "none",
           },
         },
       },
@@ -137,7 +132,6 @@ const createAppTheme = (mode: ThemeMode) => {
         styleOverrides: {
           root: {
             backgroundImage: "none",
-            border: `1px solid ${tokens.border}`,
             boxShadow: tokens.shadow,
           },
         },
@@ -145,8 +139,7 @@ const createAppTheme = (mode: ThemeMode) => {
       MuiCard: {
         styleOverrides: {
           root: {
-            borderRadius: 20,
-            border: `1px solid ${tokens.border}`,
+            borderRadius: 4,
             boxShadow: tokens.shadow,
           },
         },
@@ -157,48 +150,58 @@ const createAppTheme = (mode: ThemeMode) => {
         },
         styleOverrides: {
           root: {
-            borderRadius: 999,
-            paddingLeft: 18,
-            paddingRight: 18,
+            borderRadius: 4,
+            minHeight: 38,
+            padding: "6px 16px",
+            fontWeight: 600,
+            boxShadow: "none",
+            "&:hover": { boxShadow: "none" },
+          },
+          sizeSmall: {
+            minHeight: 32,
+            padding: "4px 12px",
           },
           containedPrimary: {
-            boxShadow: `0 12px 28px ${alpha(ACCENT, 0.22)}`,
+            "&:hover": { backgroundColor: COLORS.brandHover },
           },
           outlinedPrimary: {
-            borderColor: alpha(ACCENT, 0.34),
+            borderColor: alpha(COLORS.brand, 0.5),
           },
         },
       },
       MuiIconButton: {
         styleOverrides: {
           root: {
-            borderRadius: 12,
+            borderRadius: 5,
           },
         },
       },
       MuiOutlinedInput: {
         styleOverrides: {
           root: {
-            borderRadius: 14,
-            backgroundColor:
-              mode === "dark"
-                ? "rgba(15, 23, 42, 0.72)"
-                : "rgba(255, 255, 255, 0.88)",
+            borderRadius: 7,
+            fontSize: 14,
+            backgroundColor: tokens.inputBackground,
             transition: "border-color 150ms ease, box-shadow 150ms ease",
             "& .MuiOutlinedInput-notchedOutline": {
-              borderColor: tokens.border,
+              borderColor: tokens.inputBorder,
             },
             "&:hover .MuiOutlinedInput-notchedOutline": {
-              borderColor: alpha(ACCENT, 0.35),
+              borderColor: isDark ? "rgba(255,255,255,0.28)" : "#C9C9D0",
             },
             "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
-              borderColor: ACCENT,
+              borderColor: COLORS.brand,
               borderWidth: 1,
             },
           },
           input: {
-            paddingTop: 14,
-            paddingBottom: 14,
+            height: "auto",
+            paddingTop: 9,
+            paddingBottom: 9,
+          },
+          inputSizeSmall: {
+            paddingTop: 9,
+            paddingBottom: 9,
           },
         },
       },
@@ -213,14 +216,15 @@ const createAppTheme = (mode: ThemeMode) => {
         styleOverrides: {
           root: {
             color: tokens.textSecondary,
+            fontSize: 14,
           },
         },
       },
       MuiChip: {
         styleOverrides: {
           root: {
-            borderRadius: 999,
-            fontWeight: 700,
+            borderRadius: 4,
+            fontWeight: 600,
           },
         },
       },
@@ -228,10 +232,10 @@ const createAppTheme = (mode: ThemeMode) => {
         styleOverrides: {
           tooltip: {
             backgroundColor: "#0f172a",
-            borderRadius: 10,
+            borderRadius: 6,
             fontSize: 12,
-            padding: "10px 12px",
-            boxShadow: "0 18px 32px rgba(15, 23, 42, 0.22)",
+            padding: "8px 12px",
+            boxShadow: "0 8px 20px rgba(15, 23, 42, 0.22)",
           },
         },
       },
@@ -247,46 +251,85 @@ const createAppTheme = (mode: ThemeMode) => {
           root: {
             minHeight: 44,
             textTransform: "none",
-            fontWeight: 700,
+            fontWeight: 600,
           },
         },
       },
       MuiDialog: {
         styleOverrides: {
           paper: {
-            borderRadius: 24,
+            borderRadius: 4,
+          },
+        },
+      },
+      MuiDialogTitle: {
+        styleOverrides: {
+          root: {
+            textAlign: "center",
+            fontSize: 20,
+            fontWeight: 600,
+            padding: "18px 24px",
+            borderBottom: `1px solid ${tokens.border}`,
+          },
+        },
+      },
+      MuiDialogContent: {
+        styleOverrides: {
+          root: {
+            padding: "24px",
+            ".MuiDialogTitle-root + &": { paddingTop: 24 },
+          },
+        },
+      },
+      MuiDialogActions: {
+        styleOverrides: {
+          root: {
+            justifyContent: "center",
+            gap: 12,
+            padding: "8px 24px 20px",
+            "& > :not(style) ~ :not(style)": { marginLeft: 0 },
           },
         },
       },
       MuiTableContainer: {
         styleOverrides: {
           root: {
-            borderRadius: 20,
+            borderRadius: 4,
           },
         },
       },
       MuiTableCell: {
         styleOverrides: {
-          head: {
-            fontWeight: 800,
-            backgroundColor:
-              mode === "dark"
-                ? "rgba(15, 23, 42, 0.9)"
-                : "rgba(248, 250, 252, 0.92)",
+          root: {
+            fontSize: 14,
+            borderBottom: `1px solid ${tokens.border}`,
           },
+          head: {
+            fontSize: 13,
+            fontWeight: 700,
+            color: tokens.textPrimary,
+            backgroundColor: "transparent",
+            letterSpacing: 0,
+          },
+        },
+      },
+      MuiTablePagination: {
+        styleOverrides: {
+          selectLabel: { fontSize: 14, color: tokens.textSecondary },
+          displayedRows: { fontSize: 14, color: tokens.textSecondary },
         },
       },
       MuiAlert: {
         styleOverrides: {
           root: {
-            borderRadius: 14,
+            borderRadius: 6,
           },
         },
       },
       MuiSkeleton: {
         styleOverrides: {
           root: {
-            borderRadius: 14,
+            borderRadius: 6,
           },
         },
       },

@@ -1,4 +1,4 @@
-import { Box, useTheme } from "@mui/material";
+import { Box } from "@mui/material";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import VisibilityIcon from "@mui/icons-material/Visibility";
@@ -14,7 +14,7 @@ interface RowActionsProps {
   children?: ReactNode;
 }
 
-const WHITE_ICON = { fontSize: 16, color: COLORS.white };
+const ICON_SX = { fontSize: 18 };
 
 const RowActions = ({
   onEdit,
@@ -23,22 +23,14 @@ const RowActions = ({
   disabled = false,
   children,
 }: RowActionsProps) => {
-  const isDark = useTheme().palette.mode === "dark";
-
   return (
-    <Box display="flex" gap={0.5}>
+    <Box display="flex" gap={0.75}>
       {onView && (
         <ActionIconButton
           title="Visualizar"
           disabled={disabled}
           onClick={onView}
-          color={isDark ? "#374151" : "#e5e7eb"}
-          hoverColor={isDark ? "#4b5563" : "#d1d5db"}
-          icon={
-            <VisibilityIcon
-              sx={{ fontSize: 16, color: isDark ? "#9ca3af" : "#6b7280" }}
-            />
-          }
+          icon={<VisibilityIcon sx={ICON_SX} />}
         />
       )}
       {onEdit && (
@@ -46,9 +38,7 @@ const RowActions = ({
           title="Editar"
           disabled={disabled}
           onClick={onEdit}
-          color={COLORS.warning}
-          hoverColor={COLORS.warningHover}
-          icon={<EditIcon sx={WHITE_ICON} />}
+          icon={<EditIcon sx={ICON_SX} />}
         />
       )}
       {onDelete && (
@@ -58,7 +48,7 @@ const RowActions = ({
           onClick={onDelete}
           color={COLORS.danger}
           hoverColor={COLORS.dangerHover}
-          icon={<DeleteIcon sx={WHITE_ICON} />}
+          icon={<DeleteIcon sx={ICON_SX} />}
         />
       )}
       {children}
