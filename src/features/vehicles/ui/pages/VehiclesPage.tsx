@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useDeliverymen } from "@/features/deliverymen";
+import { useFormDialogState } from "@/shared/lib/hooks/useFormDialogState";
 import { getBusyRowId } from "@/shared/lib/query/createCrudQueries";
 import { MANAGER_ROLES } from "@/shared/session/roles";
 import { session } from "@/shared/session/session";
@@ -15,11 +16,6 @@ import {
 import VehicleFormDialog from "../components/VehicleFormDialog";
 import VehiclesPanel from "../components/VehiclesPanel";
 
-interface FormState {
-  open: boolean;
-  vehicle: Vehicle | null;
-}
-
 const VehiclesPage = () => {
   const runWithFeedback = useActionFeedback();
   const canDelete = session.hasRole(MANAGER_ROLES);
@@ -31,16 +27,11 @@ const VehiclesPage = () => {
   const deleteVehicle = useDeleteVehicle();
 
   const [search, setSearch] = useState("");
-  const [form, setForm] = useState<FormState>({
-    open: false,
-    vehicle: null,
-  });
+  const form = useFormDialogState<Vehicle>();
   const [deleting, setDeleting] = useState<Vehicle | null>(null);
 
-  const closeForm = () => setForm((current) => ({ ...current, open: false }));
-
   const handleSubmit = async (input: VehicleInput) => {
-    const editing = form.vehicle;
+    const editing = form.record;
     const succeeded = editing
       ? await runWithFeedback(
           () => updateVehicle.mutateAsync({ id: editing.id, input }),
@@ -53,7 +44,7 @@ const VehiclesPage = () => {
           success: "Veículo cadastrado com sucesso!",
           error: "Erro ao cadastrar veículo. Tente novamente.",
         });
-    if (succeeded) closeForm();
+    if (succeeded) form.close();
     return succeeded;
   };
 
@@ -81,18 +72,18 @@ const VehiclesPage = () => {
         }
         busyVehicleId={getBusyRowId(updateVehicle, deleteVehicle)}
         onSearchChange={setSearch}
-        onCreate={() => setForm({ open: true, vehicle: null })}
-        onEdit={(vehicle) => setForm({ open: true, vehicle })}
+        onCreate={form.openCreate}
+        onEdit={form.openEdit}
         onDelete={canDelete ? setDeleting : undefined}
       />
 
       <VehicleFormDialog
         open={form.open}
         busy={createVehicle.isPending || updateVehicle.isPending}
-        vehicle={form.vehicle}
+        vehicle={form.record}
         deliverymen={deliverymen}
         onSubmit={handleSubmit}
-        onClose={closeForm}
+        onClose={form.close}
       />
 
       <ConfirmDialog

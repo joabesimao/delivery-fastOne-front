@@ -1,5 +1,7 @@
-import { Box, Button, MenuItem, TextField, Typography } from "@mui/material";
+import { Button, MenuItem, TextField } from "@mui/material";
 import ClearIcon from "@mui/icons-material/Clear";
+import { useSurfaceInputSx } from "@/shared/theme/useSurfaceColors";
+import SurfaceFilter from "@/shared/ui/data-table/SurfaceFilter";
 import type { SelectOption } from "@/shared/ui/form/FormSelectField";
 
 interface FleetFiltersProps {
@@ -11,15 +13,6 @@ interface FleetFiltersProps {
   onDeliverymanChange: (value: string) => void;
   onClear: () => void;
 }
-
-const FilterLabel = ({ label }: { label: string }) => (
-  <Typography
-    variant="caption"
-    sx={{ color: "text.secondary", fontWeight: 600, mb: 0.5, display: "block" }}
-  >
-    {label}
-  </Typography>
-);
 
 interface FilterSelectProps {
   label: string;
@@ -35,25 +28,30 @@ const FilterSelect = ({
   value,
   options,
   onChange,
-}: FilterSelectProps) => (
-  <Box flex="1" minWidth={200}>
-    <FilterLabel label={label} />
-    <TextField
-      select
-      fullWidth
-      size="small"
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-    >
-      <MenuItem value="">{allLabel}</MenuItem>
-      {options.map((option) => (
-        <MenuItem key={option.value} value={option.value}>
-          {option.label}
-        </MenuItem>
-      ))}
-    </TextField>
-  </Box>
-);
+}: FilterSelectProps) => {
+  const inputSx = useSurfaceInputSx();
+
+  return (
+    <SurfaceFilter label={label} minWidth={200}>
+      <TextField
+        select
+        fullWidth
+        size="small"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        slotProps={{ select: { displayEmpty: true } }}
+        sx={inputSx}
+      >
+        <MenuItem value="">{allLabel}</MenuItem>
+        {options.map((option) => (
+          <MenuItem key={option.value} value={option.value}>
+            {option.label}
+          </MenuItem>
+        ))}
+      </TextField>
+    </SurfaceFilter>
+  );
+};
 
 const FleetFilters = ({
   vehicleOptions,
@@ -64,7 +62,7 @@ const FleetFilters = ({
   onDeliverymanChange,
   onClear,
 }: FleetFiltersProps) => (
-  <Box display="flex" flexWrap="wrap" alignItems="flex-end" gap={2} mb={3}>
+  <>
     <FilterSelect
       label="Veículo"
       allLabel="Todos os veículos"
@@ -84,11 +82,11 @@ const FleetFilters = ({
       startIcon={<ClearIcon />}
       disabled={!vehicleId && !deliverymanId}
       onClick={onClear}
-      sx={{ textTransform: "none", height: 40 }}
+      sx={{ alignSelf: "flex-end", height: 40 }}
     >
       Limpar filtros
     </Button>
-  </Box>
+  </>
 );
 
 export default FleetFilters;
