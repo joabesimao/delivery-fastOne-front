@@ -14,9 +14,17 @@ type FormSelectFieldProps = Omit<FormTextFieldProps, "select" | "children"> & {
 const FormSelectField = ({
   options,
   placeholder,
+  slotProps,
   ...props
 }: FormSelectFieldProps) => (
-  <FormTextField select {...props}>
+  <FormTextField
+    select
+    {...props}
+    slotProps={{
+      ...slotProps,
+      select: { displayEmpty: Boolean(placeholder), ...slotProps?.select },
+    }}
+  >
     {placeholder && (
       <MenuItem value="" disabled>
         <em>{placeholder}</em>

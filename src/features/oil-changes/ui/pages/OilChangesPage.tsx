@@ -1,54 +1,56 @@
 import { useState } from "react";
-import { Box, Button } from "@mui/material";
-import AddIcon from "@mui/icons-material/Add";
-import BuildIcon from "@mui/icons-material/Build";
-import { useNavigate } from "react-router-dom";
 import {
   FLEET_MANAGER_ROLES,
   FleetFilters,
   useFleetFilters,
   useFleetOptions,
 } from "@/features/fleet";
-import { ROUTES } from "@/shared/config/routes";
+import { useFormDialogState } from "@/shared/lib/hooks/useFormDialogState";
+import { useOpenCreateOnArrival } from "@/shared/lib/hooks/useOpenCreateOnArrival";
 import { getBusyRowId } from "@/shared/lib/query/createCrudQueries";
 import { session } from "@/shared/session/session";
-import SectionHeader from "@/shared/ui/SectionHeader";
 import ConfirmDialog from "@/shared/ui/dialogs/ConfirmDialog";
 import { useActionFeedback } from "@/shared/ui/feedback/useActionFeedback";
 import type { OilChange, OilChangeInput } from "../../domain/oilChange";
 import {
+  useCreateOilChange,
   useDeleteOilChange,
   useOilChanges,
   useUpdateOilChange,
 } from "../../application/oilChangeQueries";
-import OilChangeEditDialog from "../components/OilChangeEditDialog";
-import OilChangeTable from "../components/OilChangeTable";
+import OilChangeFormDialog from "../components/OilChangeFormDialog";
+import OilChangesPanel from "../components/OilChangesPanel";
 
-import { COLORS } from "@/shared/theme/colors";
 const OilChangesPage = () => {
-  const navigate = useNavigate();
   const runWithFeedback = useActionFeedback();
   const filters = useFleetFilters();
   const fleet = useFleetOptions();
   const canManage = session.hasRole(FLEET_MANAGER_ROLES);
 
-  const oilChangesQuery = useOilChanges(filters.params);
+  const listQuery = useOilChanges(filters.params);
+  const createOilChange = useCreateOilChange();
   const updateOilChange = useUpdateOilChange();
   const deleteOilChange = useDeleteOilChange();
 
-  const [editing, setEditing] = useState<OilChange | null>(null);
+  const openCreateOnArrival = useOpenCreateOnArrival();
+  const form = useFormDialogState<OilChange>(openCreateOnArrival);
   const [deleting, setDeleting] = useState<OilChange | null>(null);
 
-  const handleUpdate = async (input: OilChangeInput) => {
-    if (!editing) return false;
-    const succeeded = await runWithFeedback(
-      () => updateOilChange.mutateAsync({ id: editing.id, input }),
-      {
-        success: "Troca de óleo atualizada com sucesso.",
-        error: "Erro ao atualizar troca de óleo. Tente novamente.",
-      },
-    );
-    if (succeeded) setEditing(null);
+  const handleSubmit = async (input: OilChangeInput) => {
+    const editing = form.record;
+    const succeeded = editing
+      ? await runWithFeedback(
+          () => updateOilChange.mutateAsync({ id: editing.id, input }),
+          {
+            success: "Troca de óleo atualizada com sucesso.",
+            error: "Erro ao atualizar troca de óleo. Tente novamente.",
+          },
+        )
+      : await runWithFeedback(() => createOilChange.mutateAsync(input), {
+          success: "Troca de óleo lançada com sucesso!",
+          error: "Erro ao lançar a troca de óleo. Tente novamente.",
+        });
+    if (succeeded) form.close();
     return succeeded;
   };
 
@@ -65,41 +67,12 @@ const OilChangesPage = () => {
   };
 
   return (
-    <Box>
-      <SectionHeader
-        icon={BuildIcon}
-        title="Histórico de trocas de óleo"
-        action={
-          <Button
-            variant="contained"
-            startIcon={<AddIcon />}
-            onClick={() => navigate(ROUTES.registerOilChange)}
-            sx={{
-              textTransform: "none",
-              bgcolor: COLORS.brand,
-              "&:hover": { bgcolor: COLORS.brandHover },
-            }}
-          >
-            Lançar troca de óleo
-          </Button>
-        }
-      />
-
-      <FleetFilters
-        vehicleOptions={fleet.vehicleOptions}
-        deliverymanOptions={fleet.deliverymanOptions}
-        vehicleId={filters.vehicleId}
-        deliverymanId={filters.deliverymanId}
-        onVehicleChange={filters.setVehicleId}
-        onDeliverymanChange={filters.setDeliverymanId}
-        onClear={filters.clear}
-      />
-
-      <OilChangeTable
-        oilChanges={oilChangesQuery.data ?? []}
-        loading={oilChangesQuery.isPending}
+    <>
+      <OilChangesPanel
+        oilChanges={listQuery.data ?? []}
+        loading={listQuery.isPending}
         error={
-          oilChangesQuery.isError
+          listQuery.isError
             ? "Erro ao carregar o histórico de trocas de óleo."
             : null
         }
@@ -108,20 +81,34 @@ const OilChangesPage = () => {
             ? "Nenhuma troca de óleo encontrada para os filtros selecionados."
             : "Nenhuma troca de óleo lançada."
         }
+        filters={
+          <FleetFilters
+            vehicleOptions={fleet.vehicleOptions}
+            deliverymanOptions={fleet.deliverymanOptions}
+            vehicleId={filters.vehicleId}
+            deliverymanId={filters.deliverymanId}
+            onVehicleChange={filters.setVehicleId}
+            onDeliverymanChange={filters.setDeliverymanId}
+            onClear={filters.clear}
+          />
+        }
         canManage={canManage}
         busyId={getBusyRowId(updateOilChange, deleteOilChange)}
         vehicleLabelOf={fleet.vehicleLabelOf}
         deliverymanLabelOf={fleet.deliverymanLabelOf}
-        onEdit={setEditing}
+        onCreate={form.openCreate}
+        onEdit={form.openEdit}
         onDelete={setDeleting}
       />
 
-      <OilChangeEditDialog
-        oilChange={editing}
+      <OilChangeFormDialog
+        open={form.open}
+        busy={createOilChange.isPending || updateOilChange.isPending}
+        oilChange={form.record}
         vehicleOptions={fleet.vehicleOptions}
         deliverymanOptions={fleet.deliverymanOptions}
-        onSubmit={handleUpdate}
-        onClose={() => setEditing(null)}
+        onSubmit={handleSubmit}
+        onClose={form.close}
       />
 
       <ConfirmDialog
@@ -132,7 +119,7 @@ const OilChangesPage = () => {
         onConfirm={() => void handleDelete()}
         onClose={() => setDeleting(null)}
       />
-    </Box>
+    </>
   );
 };
 

@@ -1,54 +1,56 @@
 import { useState } from "react";
-import { Box, Button } from "@mui/material";
-import AddIcon from "@mui/icons-material/Add";
-import LocalGasStationIcon from "@mui/icons-material/LocalGasStation";
-import { useNavigate } from "react-router-dom";
 import {
   FLEET_MANAGER_ROLES,
   FleetFilters,
   useFleetFilters,
   useFleetOptions,
 } from "@/features/fleet";
-import { ROUTES } from "@/shared/config/routes";
+import { useFormDialogState } from "@/shared/lib/hooks/useFormDialogState";
+import { useOpenCreateOnArrival } from "@/shared/lib/hooks/useOpenCreateOnArrival";
 import { getBusyRowId } from "@/shared/lib/query/createCrudQueries";
 import { session } from "@/shared/session/session";
-import SectionHeader from "@/shared/ui/SectionHeader";
 import ConfirmDialog from "@/shared/ui/dialogs/ConfirmDialog";
 import { useActionFeedback } from "@/shared/ui/feedback/useActionFeedback";
 import type { FuelRefill, FuelRefillInput } from "../../domain/fuelRefill";
 import {
+  useCreateFuelRefill,
   useDeleteFuelRefill,
   useFuelRefills,
   useUpdateFuelRefill,
 } from "../../application/fuelRefillQueries";
-import FuelRefillEditDialog from "../components/FuelRefillEditDialog";
-import FuelRefillTable from "../components/FuelRefillTable";
+import FuelRefillFormDialog from "../components/FuelRefillFormDialog";
+import FuelRefillsPanel from "../components/FuelRefillsPanel";
 
-import { COLORS } from "@/shared/theme/colors";
 const FuelRefillsPage = () => {
-  const navigate = useNavigate();
   const runWithFeedback = useActionFeedback();
   const filters = useFleetFilters();
   const fleet = useFleetOptions();
   const canManage = session.hasRole(FLEET_MANAGER_ROLES);
 
-  const refillsQuery = useFuelRefills(filters.params);
+  const listQuery = useFuelRefills(filters.params);
+  const createFuelRefill = useCreateFuelRefill();
   const updateFuelRefill = useUpdateFuelRefill();
   const deleteFuelRefill = useDeleteFuelRefill();
 
-  const [editing, setEditing] = useState<FuelRefill | null>(null);
+  const openCreateOnArrival = useOpenCreateOnArrival();
+  const form = useFormDialogState<FuelRefill>(openCreateOnArrival);
   const [deleting, setDeleting] = useState<FuelRefill | null>(null);
 
-  const handleUpdate = async (input: FuelRefillInput) => {
-    if (!editing) return false;
-    const succeeded = await runWithFeedback(
-      () => updateFuelRefill.mutateAsync({ id: editing.id, input }),
-      {
-        success: "Abastecimento atualizado com sucesso.",
-        error: "Erro ao atualizar abastecimento. Tente novamente.",
-      },
-    );
-    if (succeeded) setEditing(null);
+  const handleSubmit = async (input: FuelRefillInput) => {
+    const editing = form.record;
+    const succeeded = editing
+      ? await runWithFeedback(
+          () => updateFuelRefill.mutateAsync({ id: editing.id, input }),
+          {
+            success: "Abastecimento atualizado com sucesso.",
+            error: "Erro ao atualizar abastecimento. Tente novamente.",
+          },
+        )
+      : await runWithFeedback(() => createFuelRefill.mutateAsync(input), {
+          success: "Abastecimento lançado com sucesso!",
+          error: "Erro ao lançar o abastecimento. Tente novamente.",
+        });
+    if (succeeded) form.close();
     return succeeded;
   };
 
@@ -65,41 +67,12 @@ const FuelRefillsPage = () => {
   };
 
   return (
-    <Box>
-      <SectionHeader
-        icon={LocalGasStationIcon}
-        title="Histórico de abastecimentos"
-        action={
-          <Button
-            variant="contained"
-            startIcon={<AddIcon />}
-            onClick={() => navigate(ROUTES.registerFuelRefill)}
-            sx={{
-              textTransform: "none",
-              bgcolor: COLORS.brand,
-              "&:hover": { bgcolor: COLORS.brandHover },
-            }}
-          >
-            Lançar abastecimento
-          </Button>
-        }
-      />
-
-      <FleetFilters
-        vehicleOptions={fleet.vehicleOptions}
-        deliverymanOptions={fleet.deliverymanOptions}
-        vehicleId={filters.vehicleId}
-        deliverymanId={filters.deliverymanId}
-        onVehicleChange={filters.setVehicleId}
-        onDeliverymanChange={filters.setDeliverymanId}
-        onClear={filters.clear}
-      />
-
-      <FuelRefillTable
-        refills={refillsQuery.data ?? []}
-        loading={refillsQuery.isPending}
+    <>
+      <FuelRefillsPanel
+        refills={listQuery.data ?? []}
+        loading={listQuery.isPending}
         error={
-          refillsQuery.isError
+          listQuery.isError
             ? "Erro ao carregar o histórico de abastecimentos."
             : null
         }
@@ -108,20 +81,34 @@ const FuelRefillsPage = () => {
             ? "Nenhum abastecimento encontrado para os filtros selecionados."
             : "Nenhum abastecimento lançado."
         }
+        filters={
+          <FleetFilters
+            vehicleOptions={fleet.vehicleOptions}
+            deliverymanOptions={fleet.deliverymanOptions}
+            vehicleId={filters.vehicleId}
+            deliverymanId={filters.deliverymanId}
+            onVehicleChange={filters.setVehicleId}
+            onDeliverymanChange={filters.setDeliverymanId}
+            onClear={filters.clear}
+          />
+        }
         canManage={canManage}
         busyId={getBusyRowId(updateFuelRefill, deleteFuelRefill)}
         vehicleLabelOf={fleet.vehicleLabelOf}
         deliverymanLabelOf={fleet.deliverymanLabelOf}
-        onEdit={setEditing}
+        onCreate={form.openCreate}
+        onEdit={form.openEdit}
         onDelete={setDeleting}
       />
 
-      <FuelRefillEditDialog
-        refill={editing}
+      <FuelRefillFormDialog
+        open={form.open}
+        busy={createFuelRefill.isPending || updateFuelRefill.isPending}
+        refill={form.record}
         vehicleOptions={fleet.vehicleOptions}
         deliverymanOptions={fleet.deliverymanOptions}
-        onSubmit={handleUpdate}
-        onClose={() => setEditing(null)}
+        onSubmit={handleSubmit}
+        onClose={form.close}
       />
 
       <ConfirmDialog
@@ -132,7 +119,7 @@ const FuelRefillsPage = () => {
         onConfirm={() => void handleDelete()}
         onClose={() => setDeleting(null)}
       />
-    </Box>
+    </>
   );
 };
 

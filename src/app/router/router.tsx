@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react";
 import { createBrowserRouter, Navigate } from "react-router-dom";
 import { FLEET_MANAGER_ROLES } from "@/features/fleet";
 import { HOME_ROUTE, ROUTES } from "@/shared/config/routes";
+import { OPEN_CREATE_STATE } from "@/shared/lib/hooks/useOpenCreateOnArrival";
 import { ADMIN_ROLES } from "@/shared/session/roles";
 import MaintenancePage from "@/shared/ui/MaintenancePage";
 import PageLoader from "@/shared/ui/PageLoader";
@@ -45,12 +46,6 @@ const NeighborhoodsPage = lazy(
 const CitiesPage = lazy(() => import("@/features/cities/ui/pages/CitiesPage"));
 const VehiclesPage = lazy(
   () => import("@/features/vehicles/ui/pages/VehiclesPage"),
-);
-const RegisterOilChangePage = lazy(
-  () => import("@/features/oil-changes/ui/pages/RegisterOilChangePage"),
-);
-const RegisterFuelRefillPage = lazy(
-  () => import("@/features/fuel-refills/ui/pages/RegisterFuelRefillPage"),
 );
 const OilChangesPage = lazy(
   () => import("@/features/oil-changes/ui/pages/OilChangesPage"),
@@ -186,12 +181,24 @@ export const router = createBrowserRouter([
           {
             path: ROUTES.registerOilChange,
             ...titled("Troca de Óleo"),
-            element: <RegisterOilChangePage />,
+            element: (
+              <Navigate
+                to={ROUTES.oilChanges}
+                replace
+                state={OPEN_CREATE_STATE}
+              />
+            ),
           },
           {
             path: ROUTES.registerFuelRefill,
             ...titled("Abastecimento"),
-            element: <RegisterFuelRefillPage />,
+            element: (
+              <Navigate
+                to={ROUTES.fuelRefills}
+                replace
+                state={OPEN_CREATE_STATE}
+              />
+            ),
           },
           {
             path: ROUTES.oilChanges,

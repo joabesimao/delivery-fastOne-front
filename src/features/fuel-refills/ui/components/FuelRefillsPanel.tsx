@@ -1,13 +1,15 @@
+import type { ReactNode } from "react";
 import type { FleetRecord } from "@/features/fleet";
 import { formatUtcDate } from "@/shared/lib/date/dateOnly";
-import DataTable, {
-  type DataTableColumn,
-} from "@/shared/ui/data-table/DataTable";
+import { COLORS } from "@/shared/theme/colors";
+import CreateButton from "@/shared/ui/CreateButton";
+import type { DataTableColumn } from "@/shared/ui/data-table/DataTable";
 import IdChip from "@/shared/ui/data-table/IdChip";
 import RowActions from "@/shared/ui/data-table/RowActions";
+import SurfacePanel from "@/shared/ui/data-table/SurfacePanel";
+import SurfaceTable from "@/shared/ui/data-table/SurfaceTable";
 import { fuelConsumption, type FuelRefill } from "../../domain/fuelRefill";
 
-import { COLORS } from "@/shared/theme/colors";
 const CURRENCY_FORMATTER = new Intl.NumberFormat("pt-BR", {
   style: "currency",
   currency: "BRL",
@@ -20,11 +22,13 @@ const PRICE_PER_LITER_FORMATTER = new Intl.NumberFormat("pt-BR", {
   maximumFractionDigits: 3,
 });
 
-interface FuelRefillTableProps {
+interface FuelRefillsPanelProps {
   refills: FuelRefill[];
   loading: boolean;
   error: string | null;
   emptyMessage: string;
+  filters: ReactNode;
+  onCreate: () => void;
   canManage: boolean;
   busyId: number | null;
   vehicleLabelOf: (record: FleetRecord) => string;
@@ -33,28 +37,27 @@ interface FuelRefillTableProps {
   onDelete: (refill: FuelRefill) => void;
 }
 
-const FuelRefillTable = ({
+const FuelRefillsPanel = ({
   refills,
   loading,
   error,
   emptyMessage,
+  filters,
+  onCreate,
   canManage,
   busyId,
   vehicleLabelOf,
   deliverymanLabelOf,
   onEdit,
   onDelete,
-}: FuelRefillTableProps) => {
+}: FuelRefillsPanelProps) => {
   const columns: DataTableColumn<FuelRefill>[] = [
     { key: "id", header: "#", render: (r) => <IdChip id={r.id} /> },
     {
       key: "vehicle",
       header: "Veículo",
       render: vehicleLabelOf,
-      cellSx: (theme) => ({
-        fontWeight: 600,
-        color: `${theme.palette.mode === "dark" ? COLORS.inkOnDark : COLORS.ink} !important`,
-      }),
+      cellSx: { fontWeight: 600, color: "text.primary" },
     },
     { key: "deliveryman", header: "Entregador", render: deliverymanLabelOf },
     {
@@ -106,16 +109,24 @@ const FuelRefillTable = ({
   ];
 
   return (
-    <DataTable
-      columns={columns}
-      rows={refills}
-      getRowId={(r) => r.id}
+    <SurfacePanel
+      title="Listagem de abastecimentos"
       loading={loading}
       error={error}
-      emptyMessage={emptyMessage}
-      scrollable
-    />
+      loaderColor={COLORS.brand}
+      actions={
+        <CreateButton onClick={onCreate}>Lançar abastecimento</CreateButton>
+      }
+      filters={filters}
+    >
+      <SurfaceTable
+        columns={columns}
+        rows={refills}
+        getRowId={(row) => row.id}
+        emptyMessage={emptyMessage}
+      />
+    </SurfacePanel>
   );
 };
 
-export default FuelRefillTable;
+export default FuelRefillsPanel;
