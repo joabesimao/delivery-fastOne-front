@@ -14,7 +14,7 @@ const FormDialogActions = ({
   submitLabel = "Salvar",
 }: FormDialogActionsProps) => (
   <DialogActions>
-    <CancelButton onClick={onCancel} />
+    <CancelButton onClick={onCancel} disabled={submitting} />
     <Button type="submit" variant="contained" disabled={submitting}>
       {submitting ? (
         <CircularProgress size={20} sx={{ color: COLORS.white }} />
