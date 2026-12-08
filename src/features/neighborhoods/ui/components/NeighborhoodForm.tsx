@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
-import { Grid, MenuItem } from "@mui/material";
+import { Grid } from "@mui/material";
 import { Form, Formik } from "formik";
 import type { City } from "@/features/cities";
+import FormSelectField from "@/shared/ui/form/FormSelectField";
+import FormSection from "@/shared/ui/form/FormSection";
 import FormTextField from "@/shared/ui/form/FormTextField";
 import {
   toNeighborhoodInput,
@@ -13,8 +15,7 @@ import {
 interface NeighborhoodFormProps {
   initialValues: NeighborhoodFormValues;
   cities: City[];
-  onSubmit: (input: NeighborhoodInput) => Promise<boolean>;
-  resetOnSuccess?: boolean;
+  onSubmit: (input: NeighborhoodInput) => Promise<unknown>;
   children: (form: { fields: ReactNode; submitting: boolean }) => ReactNode;
 }
 
@@ -22,15 +23,13 @@ const NeighborhoodForm = ({
   initialValues,
   cities,
   onSubmit,
-  resetOnSuccess = false,
   children,
 }: NeighborhoodFormProps) => (
   <Formik
     initialValues={initialValues}
     validate={validateNeighborhoodForm}
-    onSubmit={async (values, { resetForm }) => {
-      const succeeded = await onSubmit(toNeighborhoodInput(values));
-      if (succeeded && resetOnSuccess) resetForm();
+    onSubmit={async (values) => {
+      await onSubmit(toNeighborhoodInput(values));
     }}
   >
     {({ isSubmitting }) => (
@@ -38,27 +37,28 @@ const NeighborhoodForm = ({
         {children({
           submitting: isSubmitting,
           fields: (
-            <Grid container spacing={2} sx={{ mb: 1 }}>
-              <Grid size={{ xs: 12 }}>
-                <FormTextField select name="cityId" label="Cidade *">
-                  <MenuItem value="" disabled>
-                    <em>Selecione a cidade</em>
-                  </MenuItem>
-                  {cities.map((city) => (
-                    <MenuItem key={city.id} value={String(city.id)}>
-                      {city.name}
-                    </MenuItem>
-                  ))}
-                </FormTextField>
+            <FormSection title="Dados do bairro">
+              <Grid container spacing={2}>
+                <Grid size={{ xs: 12 }}>
+                  <FormSelectField
+                    name="cityId"
+                    label="Cidade *"
+                    placeholder="Selecione a cidade"
+                    options={cities.map((city) => ({
+                      value: String(city.id),
+                      label: city.name,
+                    }))}
+                  />
+                </Grid>
+                <Grid size={{ xs: 12 }}>
+                  <FormTextField
+                    name="name"
+                    label="Nome do bairro *"
+                    placeholder="Ex.: Centro"
+                  />
+                </Grid>
               </Grid>
-              <Grid size={{ xs: 12 }}>
-                <FormTextField
-                  name="name"
-                  label="Nome do bairro *"
-                  placeholder="Ex: Centro"
-                />
-              </Grid>
-            </Grid>
+            </FormSection>
           ),
         })}
       </Form>

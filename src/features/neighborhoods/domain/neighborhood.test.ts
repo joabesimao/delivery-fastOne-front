@@ -4,6 +4,7 @@ import {
   toNeighborhoodFormValues,
   toNeighborhoodInput,
   validateNeighborhoodForm,
+  filterNeighborhoods,
 } from "./neighborhood";
 
 describe("neighborhood", () => {
@@ -40,6 +41,30 @@ describe("neighborhood", () => {
     expect(toNeighborhoodInput({ name: "  Centro ", cityId: "10" })).toEqual({
       name: "Centro",
       cityId: 10,
+    });
+  });
+
+  describe("filterNeighborhoods", () => {
+    const list = [
+      { id: 1, name: "Centro", cityId: 1, cityName: "Fortaleza" },
+      { id: 2, name: "Aldeota", cityId: 1, cityName: "Fortaleza" },
+      { id: 3, name: "Centro", cityId: 2, cityName: "Sobral" },
+    ];
+
+    it("filtra por cidade e por nome sem acento", () => {
+      expect(
+        filterNeighborhoods(list, { search: "", cityId: "2" }).map((n) => n.id),
+      ).toEqual([3]);
+      expect(
+        filterNeighborhoods(list, { search: "aldéota", cityId: "" }).map(
+          (n) => n.id,
+        ),
+      ).toEqual([2]);
+      expect(
+        filterNeighborhoods(list, { search: "centro", cityId: "1" }).map(
+          (n) => n.id,
+        ),
+      ).toEqual([1]);
     });
   });
 });

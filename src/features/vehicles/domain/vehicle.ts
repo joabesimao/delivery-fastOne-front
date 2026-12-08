@@ -1,3 +1,5 @@
+import { matchesSearch } from "@/shared/lib/search";
+
 export interface Vehicle {
   id: number;
   plate: string;
@@ -57,19 +59,7 @@ export const toVehicleInput = (values: VehicleFormValues): VehicleInput => ({
     : undefined,
 });
 
-const normalize = (value: string) =>
-  value
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .trim();
-
-export const filterVehicles = (vehicles: Vehicle[], search: string) => {
-  const term = normalize(search);
-  if (!term) return vehicles;
-  return vehicles.filter((vehicle) =>
-    [vehicle.plate, vehicle.model, vehicle.brand ?? ""].some((value) =>
-      normalize(value).includes(term),
-    ),
+export const filterVehicles = (vehicles: Vehicle[], search: string) =>
+  vehicles.filter((vehicle) =>
+    matchesSearch(search, [vehicle.plate, vehicle.model, vehicle.brand]),
   );
-};
