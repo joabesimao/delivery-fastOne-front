@@ -1,3 +1,5 @@
+import { matchesSearch } from "@/shared/lib/search";
+
 export interface City {
   id: number;
   name: string;
@@ -28,3 +30,6 @@ export const validateCityForm = (values: CityFormValues): CityFormErrors => {
 export const toCityInput = (values: CityFormValues): CityInput => ({
   name: values.name.trim(),
 });
+
+export const filterCities = (cities: City[], search: string) =>
+  cities.filter((city) => matchesSearch(search, [city.name]));

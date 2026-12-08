@@ -1,3 +1,5 @@
+import { matchesSearch } from "@/shared/lib/search";
+
 export interface Neighborhood {
   id: number;
   name: string;
@@ -46,3 +48,18 @@ export const toNeighborhoodInput = (
   name: values.name.trim(),
   cityId: Number(values.cityId),
 });
+
+export interface NeighborhoodFilters {
+  search: string;
+  cityId: string;
+}
+
+export const filterNeighborhoods = (
+  neighborhoods: Neighborhood[],
+  { search, cityId }: NeighborhoodFilters,
+) =>
+  neighborhoods.filter(
+    (neighborhood) =>
+      (!cityId || String(neighborhood.cityId) === cityId) &&
+      matchesSearch(search, [neighborhood.name]),
+  );

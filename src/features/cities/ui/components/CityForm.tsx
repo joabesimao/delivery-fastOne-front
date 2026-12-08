@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Grid } from "@mui/material";
 import { Form, Formik } from "formik";
+import FormSection from "@/shared/ui/form/FormSection";
 import FormTextField from "@/shared/ui/form/FormTextField";
 import {
   toCityInput,
@@ -11,23 +12,16 @@ import {
 
 interface CityFormProps {
   initialValues: CityFormValues;
-  onSubmit: (input: CityInput) => Promise<boolean>;
-  resetOnSuccess?: boolean;
+  onSubmit: (input: CityInput) => Promise<unknown>;
   children: (form: { fields: ReactNode; submitting: boolean }) => ReactNode;
 }
 
-const CityForm = ({
-  initialValues,
-  onSubmit,
-  resetOnSuccess = false,
-  children,
-}: CityFormProps) => (
+const CityForm = ({ initialValues, onSubmit, children }: CityFormProps) => (
   <Formik
     initialValues={initialValues}
     validate={validateCityForm}
-    onSubmit={async (values, { resetForm }) => {
-      const succeeded = await onSubmit(toCityInput(values));
-      if (succeeded && resetOnSuccess) resetForm();
+    onSubmit={async (values) => {
+      await onSubmit(toCityInput(values));
     }}
   >
     {({ isSubmitting }) => (
@@ -35,15 +29,18 @@ const CityForm = ({
         {children({
           submitting: isSubmitting,
           fields: (
-            <Grid container spacing={2} sx={{ mb: 1 }}>
-              <Grid size={{ xs: 12 }}>
-                <FormTextField
-                  name="name"
-                  label="Nome da cidade *"
-                  placeholder="Ex: São Paulo"
-                />
+            <FormSection title="Dados da cidade">
+              <Grid container spacing={2}>
+                <Grid size={{ xs: 12 }}>
+                  <FormTextField
+                    name="name"
+                    label="Nome da cidade *"
+                    placeholder="Ex.: São Paulo"
+                    autoFocus
+                  />
+                </Grid>
               </Grid>
-            </Grid>
+            </FormSection>
           ),
         })}
       </Form>

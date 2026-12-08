@@ -1,20 +1,15 @@
 import { useState } from "react";
-import { Box } from "@mui/material";
-import LocationOnIcon from "@mui/icons-material/LocationOn";
 import { useCities } from "@/features/cities";
+import { useFormDialogState } from "@/shared/lib/hooks/useFormDialogState";
 import { getBusyRowId } from "@/shared/lib/query/createCrudQueries";
 import { ADMIN_ROLES } from "@/shared/session/roles";
 import { session } from "@/shared/session/session";
-import SectionHeader from "@/shared/ui/SectionHeader";
 import ConfirmDialog from "@/shared/ui/dialogs/ConfirmDialog";
 import { useActionFeedback } from "@/shared/ui/feedback/useActionFeedback";
-import FormActions from "@/shared/ui/form/FormActions";
-import FormCard from "@/shared/ui/form/FormCard";
-import FormSectionTitle from "@/shared/ui/form/FormSectionTitle";
-import {
-  emptyNeighborhoodForm,
-  type Neighborhood,
-  type NeighborhoodInput,
+import type {
+  Neighborhood,
+  NeighborhoodFilters,
+  NeighborhoodInput,
 } from "../../domain/neighborhood";
 import {
   useCreateNeighborhood,
@@ -22,9 +17,8 @@ import {
   useNeighborhoods,
   useUpdateNeighborhood,
 } from "../../application/neighborhoodQueries";
-import NeighborhoodEditDialog from "../components/NeighborhoodEditDialog";
-import NeighborhoodForm from "../components/NeighborhoodForm";
-import NeighborhoodTable from "../components/NeighborhoodTable";
+import NeighborhoodFormDialog from "../components/NeighborhoodFormDialog";
+import NeighborhoodsPanel from "../components/NeighborhoodsPanel";
 
 const NeighborhoodsPage = () => {
   const runWithFeedback = useActionFeedback();
@@ -36,27 +30,30 @@ const NeighborhoodsPage = () => {
   const updateNeighborhood = useUpdateNeighborhood();
   const deleteNeighborhood = useDeleteNeighborhood();
 
-  const [editing, setEditing] = useState<Neighborhood | null>(null);
+  const [filters, setFilters] = useState<NeighborhoodFilters>({
+    search: "",
+    cityId: "",
+  });
+  const form = useFormDialogState<Neighborhood>();
   const [deleting, setDeleting] = useState<Neighborhood | null>(null);
 
-  const handleCreate = (input: NeighborhoodInput) =>
-    runWithFeedback(() => createNeighborhood.mutateAsync(input), {
-      success: "Bairro cadastrado com sucesso!",
-      error: "Erro ao cadastrar bairro. Tente novamente.",
-      showApiError: false,
-    });
-
-  const handleUpdate = async (input: NeighborhoodInput) => {
-    if (!editing) return false;
-    const succeeded = await runWithFeedback(
-      () => updateNeighborhood.mutateAsync({ id: editing.id, input }),
-      {
-        success: "Bairro atualizado com sucesso.",
-        error: "Erro ao atualizar bairro. Tente novamente.",
-        showApiError: false,
-      },
-    );
-    if (succeeded) setEditing(null);
+  const handleSubmit = async (input: NeighborhoodInput) => {
+    const editing = form.record;
+    const succeeded = editing
+      ? await runWithFeedback(
+          () => updateNeighborhood.mutateAsync({ id: editing.id, input }),
+          {
+            success: "Bairro atualizado com sucesso.",
+            error: "Erro ao atualizar bairro. Tente novamente.",
+            showApiError: false,
+          },
+        )
+      : await runWithFeedback(() => createNeighborhood.mutateAsync(input), {
+          success: "Bairro cadastrado com sucesso!",
+          error: "Erro ao cadastrar bairro. Tente novamente.",
+          showApiError: false,
+        });
+    if (succeeded) form.close();
     return succeeded;
   };
 
@@ -74,48 +71,36 @@ const NeighborhoodsPage = () => {
   };
 
   return (
-    <Box sx={{ display: "flex", flexDirection: "column", gap: 4 }}>
-      <FormCard title="Cadastrar bairro" maxWidth={720}>
-        <NeighborhoodForm
-          initialValues={emptyNeighborhoodForm}
-          cities={cities}
-          onSubmit={handleCreate}
-          resetOnSuccess
-        >
-          {({ fields, submitting }) => (
-            <>
-              <FormSectionTitle title="Dados do bairro" />
-              {fields}
-              <FormActions submitting={submitting} resetLabel="Limpar" />
-            </>
-          )}
-        </NeighborhoodForm>
-      </FormCard>
-
-      <Box>
-        <SectionHeader icon={LocationOnIcon} title="Bairros cadastrados" />
-        <NeighborhoodTable
-          neighborhoods={neighborhoodsQuery.data ?? []}
-          loading={neighborhoodsQuery.isPending}
-          error={
-            neighborhoodsQuery.isError
-              ? "Erro ao carregar a lista de bairros."
-              : null
-          }
-          busyNeighborhoodId={getBusyRowId(
-            updateNeighborhood,
-            deleteNeighborhood,
-          )}
-          onEdit={setEditing}
-          onDelete={canDelete ? setDeleting : undefined}
-        />
-      </Box>
-
-      <NeighborhoodEditDialog
-        neighborhood={editing}
+    <>
+      <NeighborhoodsPanel
+        neighborhoods={neighborhoodsQuery.data ?? []}
         cities={cities}
-        onSubmit={handleUpdate}
-        onClose={() => setEditing(null)}
+        filters={filters}
+        loading={neighborhoodsQuery.isPending}
+        error={
+          neighborhoodsQuery.isError
+            ? "Erro ao carregar a lista de bairros."
+            : null
+        }
+        busyNeighborhoodId={getBusyRowId(
+          updateNeighborhood,
+          deleteNeighborhood,
+        )}
+        onFiltersChange={(changes) =>
+          setFilters((current) => ({ ...current, ...changes }))
+        }
+        onCreate={form.openCreate}
+        onEdit={form.openEdit}
+        onDelete={canDelete ? setDeleting : undefined}
+      />
+
+      <NeighborhoodFormDialog
+        open={form.open}
+        busy={createNeighborhood.isPending || updateNeighborhood.isPending}
+        neighborhood={form.record}
+        cities={cities}
+        onSubmit={handleSubmit}
+        onClose={form.close}
       />
 
       <ConfirmDialog
@@ -126,7 +111,7 @@ const NeighborhoodsPage = () => {
         onConfirm={() => void handleDelete()}
         onClose={() => setDeleting(null)}
       />
-    </Box>
+    </>
   );
 };
 

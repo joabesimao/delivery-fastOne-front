@@ -123,7 +123,7 @@ describe("vehicle", () => {
     ];
 
     it("devolve todos com busca vazia", () => {
-      expect(filterVehicles(vehicles, "  ")).toBe(vehicles);
+      expect(filterVehicles(vehicles, "  ")).toEqual(vehicles);
     });
 
     it("busca por placa, modelo ou marca sem diferenciar caixa", () => {
