@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   emptyVehicleForm,
+  filterVehicles,
   toVehicleFormValues,
   toVehicleInput,
   validateVehicleForm,
@@ -93,6 +94,46 @@ describe("vehicle", () => {
       const input = toVehicleInput(form({ brand: "  ", deliverymanId: "" }));
       expect(input.brand).toBeUndefined();
       expect(input.deliverymanId).toBeUndefined();
+    });
+  });
+
+  describe("filterVehicles", () => {
+    const vehicles = [
+      {
+        id: 1,
+        plate: "ABC1D23",
+        model: "CG 160",
+        brand: "Honda",
+        deliverymanId: null,
+      },
+      {
+        id: 2,
+        plate: "XYZ9K88",
+        model: "Fazer",
+        brand: null,
+        deliverymanId: 3,
+      },
+      {
+        id: 3,
+        plate: "QWE2R34",
+        model: "Fiorino Fúria",
+        brand: "Fiat",
+        deliverymanId: null,
+      },
+    ];
+
+    it("devolve todos com busca vazia", () => {
+      expect(filterVehicles(vehicles, "  ")).toBe(vehicles);
+    });
+
+    it("busca por placa, modelo ou marca sem diferenciar caixa", () => {
+      expect(filterVehicles(vehicles, "xyz").map((v) => v.id)).toEqual([2]);
+      expect(filterVehicles(vehicles, "cg").map((v) => v.id)).toEqual([1]);
+      expect(filterVehicles(vehicles, "FIAT").map((v) => v.id)).toEqual([3]);
+    });
+
+    it("ignora acentos", () => {
+      expect(filterVehicles(vehicles, "furia").map((v) => v.id)).toEqual([3]);
     });
   });
 });

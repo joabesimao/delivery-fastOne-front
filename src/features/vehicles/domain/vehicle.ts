@@ -56,3 +56,20 @@ export const toVehicleInput = (values: VehicleFormValues): VehicleInput => ({
     ? Number(values.deliverymanId)
     : undefined,
 });
+
+const normalize = (value: string) =>
+  value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+
+export const filterVehicles = (vehicles: Vehicle[], search: string) => {
+  const term = normalize(search);
+  if (!term) return vehicles;
+  return vehicles.filter((vehicle) =>
+    [vehicle.plate, vehicle.model, vehicle.brand ?? ""].some((value) =>
+      normalize(value).includes(term),
+    ),
+  );
+};
