@@ -34,15 +34,18 @@ const LoginForm = ({ loading, onSubmit }: LoginFormProps) => {
     <Box component="form" onSubmit={handleSubmit} noValidate>
       <Stack spacing={2.25}>
         <TextField
-          label="Login"
+          label="E-mail"
           type="text"
+          placeholder="seu@email.com"
           value={credentials.login}
           onChange={(event) => change({ login: event.target.value })}
           autoComplete="username"
+          fullWidth
           slotProps={{
             input: {
               startAdornment: startIcon(<EmailOutlinedIcon fontSize="small" />),
             },
+            htmlInput: { autoCapitalize: "none", spellCheck: false },
           }}
         />
         <TextField
@@ -51,6 +54,7 @@ const LoginForm = ({ loading, onSubmit }: LoginFormProps) => {
           value={credentials.password}
           onChange={(event) => change({ password: event.target.value })}
           autoComplete="current-password"
+          fullWidth
           slotProps={{
             input: {
               startAdornment: startIcon(<LockOutlinedIcon fontSize="small" />),
@@ -69,7 +73,7 @@ const LoginForm = ({ loading, onSubmit }: LoginFormProps) => {
           loading={loading}
           loadingPosition="start"
           fullWidth
-          sx={{ py: 1.4 }}
+          sx={{ height: 46, fontSize: 15, fontWeight: 700 }}
         >
           Entrar
         </LoadingButton>
