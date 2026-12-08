@@ -1,7 +1,9 @@
-import { Box, Dialog, DialogContent, DialogTitle } from "@mui/material";
+import { DialogContent, Grid, Stack } from "@mui/material";
 import { Form, Formik } from "formik";
 import { cpfMask, phoneMask } from "@/shared/lib/masks";
+import FormDialog from "@/shared/ui/dialogs/FormDialog";
 import FormDialogActions from "@/shared/ui/dialogs/FormDialogActions";
+import FormSection from "@/shared/ui/form/FormSection";
 import FormTextField from "@/shared/ui/form/FormTextField";
 import {
   toClientEditFormValues,
@@ -12,30 +14,23 @@ import {
 } from "../../domain/client";
 
 interface ClientEditDialogProps {
+  open: boolean;
+  busy: boolean;
   client: Client | null;
   onSubmit: (input: ClientUpdateInput) => Promise<boolean>;
   onClose: () => void;
 }
 
-const ADDRESS_FIELDS = [
-  { name: "address.street", label: "Rua" },
-  { name: "address.neighborhood", label: "Bairro" },
-  { name: "address.city", label: "Cidade" },
-  {
-    name: "address.numberHouse",
-    label: "Número",
-    slotProps: { htmlInput: { inputMode: "numeric" as const } },
-  },
-  { name: "address.reference", label: "Referência" },
-];
+const half = { xs: 12, sm: 6 };
 
 const ClientEditDialog = ({
+  open,
+  busy,
   client,
   onSubmit,
   onClose,
 }: ClientEditDialogProps) => (
-  <Dialog open={Boolean(client)} onClose={onClose} fullWidth maxWidth="sm">
-    <DialogTitle>Editar cliente</DialogTitle>
+  <FormDialog open={open} busy={busy} title="Editar cliente" onClose={onClose}>
     {client && (
       <Formik
         key={client.id}
@@ -47,48 +42,72 @@ const ClientEditDialog = ({
       >
         {({ isSubmitting }) => (
           <Form noValidate>
-            <DialogContent dividers>
-              <Box display="grid" gap={1.5} pt={0.5}>
-                <FormTextField
-                  name="name"
-                  label="Nome completo"
-                  labelPlacement="floating"
-                />
-                <FormTextField
-                  name="cpf"
-                  label="CPF"
-                  labelPlacement="floating"
-                  mask={cpfMask}
-                  slotProps={{
-                    htmlInput: { maxLength: 14, inputMode: "numeric" },
-                  }}
-                />
-                <FormTextField
-                  name="phone"
-                  label="Telefone"
-                  labelPlacement="floating"
-                  mask={phoneMask}
-                  slotProps={{
-                    htmlInput: { maxLength: 15, inputMode: "numeric" },
-                  }}
-                />
-                {ADDRESS_FIELDS.map((field) => (
-                  <FormTextField
-                    key={field.name}
-                    name={field.name}
-                    label={field.label}
-                    labelPlacement="floating"
-                    slotProps={field.slotProps}
-                  />
-                ))}
-              </Box>
+            <DialogContent>
+              <Stack spacing={3}>
+                <FormSection title="Dados do cliente">
+                  <Grid container spacing={2}>
+                    <Grid size={{ xs: 12 }}>
+                      <FormTextField name="name" label="Nome completo" />
+                    </Grid>
+                    <Grid size={half}>
+                      <FormTextField
+                        name="cpf"
+                        label="CPF"
+                        mask={cpfMask}
+                        slotProps={{
+                          htmlInput: { maxLength: 14, inputMode: "numeric" },
+                        }}
+                      />
+                    </Grid>
+                    <Grid size={half}>
+                      <FormTextField
+                        name="phone"
+                        label="Telefone"
+                        mask={phoneMask}
+                        slotProps={{
+                          htmlInput: { maxLength: 15, inputMode: "numeric" },
+                        }}
+                      />
+                    </Grid>
+                  </Grid>
+                </FormSection>
+                <FormSection title="Endereço">
+                  <Grid container spacing={2}>
+                    <Grid size={{ xs: 12, sm: 9 }}>
+                      <FormTextField name="address.street" label="Rua" />
+                    </Grid>
+                    <Grid size={{ xs: 12, sm: 3 }}>
+                      <FormTextField
+                        name="address.numberHouse"
+                        label="Número"
+                        slotProps={{ htmlInput: { inputMode: "numeric" } }}
+                      />
+                    </Grid>
+                    <Grid size={half}>
+                      <FormTextField
+                        name="address.neighborhood"
+                        label="Bairro"
+                      />
+                    </Grid>
+                    <Grid size={half}>
+                      <FormTextField name="address.city" label="Cidade" />
+                    </Grid>
+                    <Grid size={{ xs: 12 }}>
+                      <FormTextField
+                        name="address.reference"
+                        label="Referência"
+                      />
+                    </Grid>
+                  </Grid>
+                </FormSection>
+              </Stack>
             </DialogContent>
             <FormDialogActions submitting={isSubmitting} onCancel={onClose} />
           </Form>
         )}
       </Formik>
     )}
-  </Dialog>
+  </FormDialog>
 );
 
 export default ClientEditDialog;

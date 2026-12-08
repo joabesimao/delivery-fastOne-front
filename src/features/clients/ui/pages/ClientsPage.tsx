@@ -1,12 +1,13 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Box, Button, Typography } from "@mui/material";
-import PersonAddIcon from "@mui/icons-material/PersonAdd";
+import { useCities } from "@/features/cities";
+import { useNeighborhoods } from "@/features/neighborhoods";
 import { ROUTES } from "@/shared/config/routes";
 import { useClientPagination } from "@/shared/lib/hooks/useClientPagination";
 import { useFiltersFromNavigation } from "@/shared/lib/hooks/useFiltersFromNavigation";
+import { useFormDialogState } from "@/shared/lib/hooks/useFormDialogState";
+import { useOpenCreateOnArrival } from "@/shared/lib/hooks/useOpenCreateOnArrival";
 import { useRecencySort } from "@/shared/lib/hooks/useRecencySort";
-import { useSurfaceColors } from "@/shared/theme/useSurfaceColors";
 import { useActionFeedback } from "@/shared/ui/feedback/useActionFeedback";
 import { useToast } from "@/shared/ui/feedback/useToast";
 import {
@@ -17,33 +18,45 @@ import {
   type ClientFilters,
   type ClientUpdateInput,
 } from "../../domain/client";
+import type {
+  ClientRegistrationFormValues,
+  ClientRegistrationInput,
+  RegisteredClient,
+} from "../../domain/clientRegistration";
 import {
   useClients,
+  useRegisterClient,
   useSetClientActive,
   useUpdateClient,
 } from "../../application/clientQueries";
 import ClientDetailsDialog from "../components/ClientDetailsDialog";
 import ClientEditDialog from "../components/ClientEditDialog";
+import ClientRegistrationDialog from "../components/ClientRegistrationDialog";
 import ClientsPanel from "../components/ClientsPanel";
+import OfferDeliveryDialog from "../components/OfferDeliveryDialog";
 
-import { COLORS } from "@/shared/theme/colors";
 const ClientsPage = () => {
   const navigate = useNavigate();
-  const colors = useSurfaceColors();
   const toast = useToast();
   const runWithFeedback = useActionFeedback();
 
   const clientsQuery = useClients();
+  const cities = useCities().data ?? [];
+  const neighborhoods = useNeighborhoods().data ?? [];
+  const registerClient = useRegisterClient();
   const updateClient = useUpdateClient();
   const setClientActive = useSetClientActive();
 
   const [filters, setFilters] =
     useFiltersFromNavigation<ClientFilters>(emptyClientFilters);
-  const [viewing, setViewing] = useState<Client | null>(null);
-  const [editing, setEditing] = useState<Client | null>(null);
+  const openCreateOnArrival = useOpenCreateOnArrival();
+  const [registering, setRegistering] = useState(openCreateOnArrival);
+  const [registered, setRegistered] = useState<RegisteredClient | null>(null);
+  const details = useFormDialogState<Client>();
+  const edit = useFormDialogState<Client>();
 
   const clients = useMemo(() => clientsQuery.data ?? [], [clientsQuery.data]);
-  const cities = useMemo(() => citiesOfClients(clients), [clients]);
+  const clientCities = useMemo(() => citiesOfClients(clients), [clients]);
   const filtered = useMemo(
     () => filterClients(clients, filters),
     [clients, filters],
@@ -58,7 +71,26 @@ const ClientsPage = () => {
     (updateClient.isPending && updateClient.variables?.id) ||
     null;
 
+  const handleRegister = async (
+    input: ClientRegistrationInput,
+    values: ClientRegistrationFormValues,
+  ) => {
+    const succeeded = await runWithFeedback(
+      async () => {
+        const { id } = await registerClient.mutateAsync(input);
+        setRegistered({ id, clientData: values });
+      },
+      {
+        success: "Cliente cadastrado com sucesso!",
+        error: "Erro ao cadastrar cliente. Tente novamente.",
+      },
+    );
+    if (succeeded) setRegistering(false);
+    return succeeded;
+  };
+
   const handleUpdate = async (input: ClientUpdateInput) => {
+    const editing = edit.record;
     if (!editing) return false;
     const { registerId } = editing;
     if (!registerId) {
@@ -74,7 +106,7 @@ const ClientsPage = () => {
         error: "Erro ao atualizar cliente. Tente novamente.",
       },
     );
-    if (succeeded) setEditing(null);
+    if (succeeded) edit.close();
     return succeeded;
   };
 
@@ -91,44 +123,18 @@ const ClientsPage = () => {
       },
     );
 
-  return (
-    <Box>
-      <Box
-        display="flex"
-        alignItems="center"
-        justifyContent="space-between"
-        mb={3}
-        flexWrap="wrap"
-        gap={2}
-      >
-        <Typography
-          variant="h5"
-          fontWeight={700}
-          sx={{ color: colors.textPrimary }}
-        >
-          Visualizar clientes cadastrados
-        </Typography>
-        <Button
-          variant="contained"
-          startIcon={<PersonAddIcon />}
-          onClick={() => navigate(ROUTES.registerClient)}
-          sx={{
-            bgcolor: COLORS.info,
-            "&:hover": { bgcolor: COLORS.infoHover },
-            textTransform: "none",
-            borderRadius: 2,
-            fontWeight: 600,
-            fontSize: 13,
-          }}
-        >
-          Cadastrar cliente
-        </Button>
-      </Box>
+  const startDelivery = () => {
+    navigate(ROUTES.deliveries, {
+      state: { openCreate: true, clientData: registered },
+    });
+  };
 
+  return (
+    <>
       <ClientsPanel
         clients={pageItems}
         total={filtered.length}
-        cities={cities}
+        cities={clientCities}
         loading={clientsQuery.isPending}
         error={
           clientsQuery.isError ? "Erro ao carregar a lista de clientes." : null
@@ -141,18 +147,38 @@ const ClientsPage = () => {
         onFiltersChange={(changes) =>
           setFilters((current) => ({ ...current, ...changes }))
         }
-        onView={setViewing}
-        onEdit={setEditing}
+        onCreate={() => setRegistering(true)}
+        onView={details.openView}
+        onEdit={edit.openEdit}
         onToggleActive={handleToggleActive}
       />
 
-      <ClientDetailsDialog client={viewing} onClose={() => setViewing(null)} />
-      <ClientEditDialog
-        client={editing}
-        onSubmit={handleUpdate}
-        onClose={() => setEditing(null)}
+      <ClientRegistrationDialog
+        open={registering}
+        busy={registerClient.isPending}
+        cities={cities}
+        neighborhoods={neighborhoods}
+        onSubmit={handleRegister}
+        onClose={() => setRegistering(false)}
       />
-    </Box>
+      <ClientDetailsDialog
+        open={details.open}
+        client={details.record}
+        onClose={details.close}
+      />
+      <ClientEditDialog
+        open={edit.open}
+        busy={updateClient.isPending}
+        client={edit.record}
+        onSubmit={handleUpdate}
+        onClose={edit.close}
+      />
+      <OfferDeliveryDialog
+        clientName={registered?.clientData.name ?? null}
+        onAccept={startDelivery}
+        onDecline={() => setRegistered(null)}
+      />
+    </>
   );
 };
 

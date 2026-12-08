@@ -34,9 +34,6 @@ const DeliverymanRankingPage = lazy(
 const DeliverymenPage = lazy(
   () => import("@/features/deliverymen/ui/pages/DeliverymenPage"),
 );
-const RegisterClientPage = lazy(
-  () => import("@/features/clients/ui/pages/RegisterClientPage"),
-);
 const RegisterDeliverymanPage = lazy(
   () => import("@/features/deliverymen/ui/pages/RegisterDeliverymanPage"),
 );
@@ -140,8 +137,10 @@ export const router = createBrowserRouter([
           },
           {
             path: ROUTES.registerClient,
-            ...titled("Cadastrar Cliente"),
-            element: <RegisterClientPage />,
+            ...titled("Clientes"),
+            element: (
+              <Navigate to={ROUTES.clients} replace state={OPEN_CREATE_STATE} />
+            ),
           },
           {
             path: ROUTES.registerProduct,

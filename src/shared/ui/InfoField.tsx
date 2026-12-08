@@ -1,8 +1,9 @@
+import type { ReactNode } from "react";
 import { Box, Typography } from "@mui/material";
 
 interface InfoFieldProps {
   label: string;
-  value: string;
+  value: ReactNode;
 }
 
 const InfoField = ({ label, value }: InfoFieldProps) => (
@@ -10,7 +11,12 @@ const InfoField = ({ label, value }: InfoFieldProps) => (
     <Typography variant="caption" sx={{ color: "text.secondary" }}>
       {label}
     </Typography>
-    <Typography variant="body2" fontWeight={600} sx={{ color: "text.primary" }}>
+    <Typography
+      variant="body2"
+      component="div"
+      fontWeight={600}
+      sx={{ color: "text.primary" }}
+    >
       {value}
     </Typography>
   </Box>
