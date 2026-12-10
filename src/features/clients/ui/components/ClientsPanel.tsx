@@ -10,6 +10,7 @@ import CreateButton from "@/shared/ui/CreateButton";
 import ActionIconButton from "@/shared/ui/data-table/ActionIconButton";
 import type { DataTableColumn } from "@/shared/ui/data-table/DataTable";
 import RowActions from "@/shared/ui/data-table/RowActions";
+import StatusChip from "@/shared/ui/data-table/StatusChip";
 import SurfaceFilter from "@/shared/ui/data-table/SurfaceFilter";
 import SurfacePaginationFooter, {
   type PaginationProps,
@@ -26,7 +27,6 @@ import {
   type ClientFilters,
   type ClientStatusFilter,
 } from "../../domain/client";
-import ClientStatusChip from "./ClientStatusChip";
 
 interface ClientsPanelProps {
   clients: Client[];
@@ -121,7 +121,7 @@ const ClientsPanel = ({
     {
       key: "status",
       header: "Status",
-      render: (c) => <ClientStatusChip active={c.active} />,
+      render: (c) => <StatusChip active={c.active} />,
     },
     {
       key: "actions",
