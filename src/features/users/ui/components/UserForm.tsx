@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
-import { Checkbox, FormControlLabel, Stack } from "@mui/material";
+import { Checkbox, FormControlLabel, Grid, Stack } from "@mui/material";
 import { Form, Formik } from "formik";
+import FormSection from "@/shared/ui/form/FormSection";
 import FormPasswordField from "@/shared/ui/form/FormPasswordField";
 import FormSelectField from "@/shared/ui/form/FormSelectField";
 import FormTextField from "@/shared/ui/form/FormTextField";
@@ -32,51 +33,70 @@ const UserForm = ({ user = null, onSubmit, children }: UserFormProps) => (
         {children({
           submitting: isSubmitting,
           fields: (
-            <Stack spacing={2} sx={{ pt: 0.5 }}>
-              <div>
-                <FormTextField name="name" label="Nome" />
-              </div>
-              <div>
-                <FormTextField name="email" label="E-mail" type="email" />
-              </div>
-              <div>
-                <FormSelectField
-                  name="role"
-                  label="Papel"
-                  options={ROLE_OPTIONS}
-                />
-              </div>
-
-              {user && (
-                <FormControlLabel
-                  control={
-                    <Checkbox
-                      checked={values.resetPassword}
-                      onChange={(event) =>
-                        void setFieldValue(
-                          "resetPassword",
-                          event.target.checked,
-                        )
-                      }
+            <Stack spacing={3}>
+              <FormSection title="Dados do usuário">
+                <Grid container spacing={2}>
+                  <Grid size={{ xs: 12, sm: 6 }}>
+                    <FormTextField
+                      name="name"
+                      label="Nome *"
+                      placeholder="Nome do usuário"
                     />
-                  }
-                  label="Redefinir senha"
-                />
-              )}
-
-              {values.resetPassword && (
-                <>
-                  <div>
-                    <FormPasswordField name="password" label="Senha" />
-                  </div>
-                  <div>
-                    <FormPasswordField
-                      name="passwordConfirmation"
-                      label="Confirmar senha"
+                  </Grid>
+                  <Grid size={{ xs: 12, sm: 6 }}>
+                    <FormTextField
+                      name="email"
+                      label="E-mail *"
+                      type="email"
+                      placeholder="email@exemplo.com"
                     />
-                  </div>
-                </>
-              )}
+                  </Grid>
+                  <Grid size={{ xs: 12, sm: 6 }}>
+                    <FormSelectField
+                      name="role"
+                      label="Papel *"
+                      options={ROLE_OPTIONS}
+                    />
+                  </Grid>
+                </Grid>
+              </FormSection>
+
+              <FormSection title="Senha de acesso">
+                {user && (
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        checked={values.resetPassword}
+                        onChange={(event) =>
+                          void setFieldValue(
+                            "resetPassword",
+                            event.target.checked,
+                          )
+                        }
+                      />
+                    }
+                    label="Redefinir senha"
+                  />
+                )}
+                {values.resetPassword && (
+                  <Grid container spacing={2}>
+                    <Grid size={{ xs: 12, sm: 6 }}>
+                      <FormPasswordField
+                        name="password"
+                        label="Senha *"
+                        placeholder="Mínimo de 6 caracteres"
+                      />
+                    </Grid>
+                    <Grid size={{ xs: 12, sm: 6 }}>
+                      <FormPasswordField
+                        name="passwordConfirmation"
+                        label="Confirmar senha *"
+                        placeholder="Repita a senha"
+                      />
+                    </Grid>
+                  </Grid>
+                )}
+              </FormSection>
             </Stack>
           ),
         })}

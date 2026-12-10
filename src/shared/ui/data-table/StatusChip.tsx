@@ -1,7 +1,7 @@
 import { Chip } from "@mui/material";
 import { useSurfaceColors } from "@/shared/theme/useSurfaceColors";
 
-const ClientStatusChip = ({ active }: { active: boolean }) => {
+const StatusChip = ({ active }: { active: boolean }) => {
   const { isDark } = useSurfaceColors();
   const palette = active
     ? {
@@ -28,4 +28,4 @@ const ClientStatusChip = ({ active }: { active: boolean }) => {
   );
 };
 
-export default ClientStatusChip;
+export default StatusChip;
