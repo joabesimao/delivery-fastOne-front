@@ -1,49 +1,51 @@
-import {
-  Box,
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  Typography,
-} from "@mui/material";
 import { cpfMask, phoneMask } from "@/shared/lib/masks";
+import DetailDialog, {
+  type DetailSection,
+} from "@/shared/ui/dialogs/DetailDialog";
 import {
   deliverymanFullName,
   type Deliveryman,
 } from "../../domain/deliveryman";
 
 interface DeliverymanDetailsDialogProps {
+  open: boolean;
   deliveryman: Deliveryman | null;
   onClose: () => void;
 }
 
+const detailSectionsOf = (deliveryman: Deliveryman | null): DetailSection[] =>
+  deliveryman
+    ? [
+        {
+          title: "Dados do entregador",
+          fields: [
+            {
+              label: "Nome",
+              value: deliverymanFullName(deliveryman),
+              fullWidth: true,
+            },
+            { label: "Telefone", value: phoneMask(deliveryman.phone) },
+            {
+              label: "CPF",
+              value: deliveryman.cpf ? cpfMask(deliveryman.cpf) : "—",
+            },
+            { label: "Habilitação", value: deliveryman.numberQualification },
+          ],
+        },
+      ]
+    : [];
+
 const DeliverymanDetailsDialog = ({
+  open,
   deliveryman,
   onClose,
 }: DeliverymanDetailsDialogProps) => (
-  <Dialog open={Boolean(deliveryman)} onClose={onClose} fullWidth maxWidth="sm">
-    <DialogTitle>Detalhes do entregador</DialogTitle>
-    <DialogContent dividers>
-      {deliveryman && (
-        <Box display="grid" gap={1.25}>
-          {[
-            ["Nome", deliverymanFullName(deliveryman)],
-            ["Telefone", phoneMask(deliveryman.phone)],
-            ["CPF", deliveryman.cpf ? cpfMask(deliveryman.cpf) : "—"],
-            ["Habilitação", deliveryman.numberQualification],
-          ].map(([label, value]) => (
-            <Typography key={label} variant="body2">
-              <strong>{label}:</strong> {value}
-            </Typography>
-          ))}
-        </Box>
-      )}
-    </DialogContent>
-    <DialogActions>
-      <Button onClick={onClose}>Fechar</Button>
-    </DialogActions>
-  </Dialog>
+  <DetailDialog
+    open={open}
+    title="Detalhes do entregador"
+    sections={detailSectionsOf(deliveryman)}
+    onClose={onClose}
+  />
 );
 
 export default DeliverymanDetailsDialog;

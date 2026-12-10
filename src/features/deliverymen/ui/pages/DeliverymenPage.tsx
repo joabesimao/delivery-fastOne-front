@@ -1,15 +1,12 @@
 import { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { Box, Button, Typography } from "@mui/material";
-import PersonAddIcon from "@mui/icons-material/PersonAdd";
-import { ROUTES } from "@/shared/config/routes";
 import { useClientPagination } from "@/shared/lib/hooks/useClientPagination";
 import { useFiltersFromNavigation } from "@/shared/lib/hooks/useFiltersFromNavigation";
+import { useFormDialogState } from "@/shared/lib/hooks/useFormDialogState";
+import { useOpenCreateOnArrival } from "@/shared/lib/hooks/useOpenCreateOnArrival";
 import { useRecencySort } from "@/shared/lib/hooks/useRecencySort";
 import { getBusyRowId } from "@/shared/lib/query/createCrudQueries";
 import { ADMIN_ROLES } from "@/shared/session/roles";
 import { session } from "@/shared/session/session";
-import { useSurfaceColors } from "@/shared/theme/useSurfaceColors";
 import ConfirmDialog from "@/shared/ui/dialogs/ConfirmDialog";
 import { useActionFeedback } from "@/shared/ui/feedback/useActionFeedback";
 import {
@@ -20,30 +17,32 @@ import {
   type DeliverymanInput,
 } from "../../domain/deliveryman";
 import {
+  useCreateDeliveryman,
   useDeleteDeliveryman,
   useDeliverymen,
   useUpdateDeliveryman,
 } from "../../application/deliverymanQueries";
 import DeliverymanDetailsDialog from "../components/DeliverymanDetailsDialog";
-import DeliverymanEditDialog from "../components/DeliverymanEditDialog";
+import DeliverymanFormDialog from "../components/DeliverymanFormDialog";
 import DeliverymenPanel from "../components/DeliverymenPanel";
 
-import { COLORS } from "@/shared/theme/colors";
 const DeliverymenPage = () => {
-  const navigate = useNavigate();
-  const colors = useSurfaceColors();
   const runWithFeedback = useActionFeedback();
   const canManage = session.hasRole(ADMIN_ROLES);
 
   const deliverymenQuery = useDeliverymen();
+  const createDeliveryman = useCreateDeliveryman();
   const updateDeliveryman = useUpdateDeliveryman();
   const deleteDeliveryman = useDeleteDeliveryman();
 
   const [filters, setFilters] = useFiltersFromNavigation<DeliverymanFilters>(
     (search) => ({ name: search, phone: "" }),
   );
-  const [viewing, setViewing] = useState<Deliveryman | null>(null);
-  const [editing, setEditing] = useState<Deliveryman | null>(null);
+  const openCreateOnArrival = useOpenCreateOnArrival();
+  const form = useFormDialogState<Deliveryman>(
+    canManage && openCreateOnArrival,
+  );
+  const details = useFormDialogState<Deliveryman>();
   const [deleting, setDeleting] = useState<Deliveryman | null>(null);
 
   const deliverymen = useMemo(
@@ -58,21 +57,27 @@ const DeliverymenPage = () => {
   const { pageItems, paginationProps } = useClientPagination(sorted, {
     resetKey: JSON.stringify({ filters, sortOrder }),
   });
+  const editingId = form.record?.id;
   const registeredDocuments = useMemo(
-    () => collectRegisteredDocuments(deliverymen, editing?.id),
-    [deliverymen, editing?.id],
+    () => collectRegisteredDocuments(deliverymen, editingId),
+    [deliverymen, editingId],
   );
 
-  const handleUpdate = async (input: DeliverymanInput) => {
-    if (!editing) return false;
-    const succeeded = await runWithFeedback(
-      () => updateDeliveryman.mutateAsync({ id: editing.id, input }),
-      {
-        success: "Entregador atualizado com sucesso.",
-        error: "Erro ao atualizar entregador. Tente novamente.",
-      },
-    );
-    if (succeeded) setEditing(null);
+  const handleSubmit = async (input: DeliverymanInput) => {
+    const editing = form.record;
+    const succeeded = editing
+      ? await runWithFeedback(
+          () => updateDeliveryman.mutateAsync({ id: editing.id, input }),
+          {
+            success: "Entregador atualizado com sucesso.",
+            error: "Erro ao atualizar entregador. Tente novamente.",
+          },
+        )
+      : await runWithFeedback(() => createDeliveryman.mutateAsync(input), {
+          success: "Entregador cadastrado com sucesso!",
+          error: "Erro ao cadastrar entregador. Tente novamente.",
+        });
+    if (succeeded) form.close();
     return succeeded;
   };
 
@@ -90,41 +95,7 @@ const DeliverymenPage = () => {
   };
 
   return (
-    <Box>
-      <Box
-        display="flex"
-        alignItems="center"
-        justifyContent="space-between"
-        mb={3}
-        flexWrap="wrap"
-        gap={2}
-      >
-        <Typography
-          variant="h5"
-          fontWeight={700}
-          sx={{ color: colors.textPrimary }}
-        >
-          Gerenciar entregadores
-        </Typography>
-        {canManage && (
-          <Button
-            variant="contained"
-            startIcon={<PersonAddIcon />}
-            onClick={() => navigate(ROUTES.registerDeliveryman)}
-            sx={{
-              bgcolor: COLORS.info,
-              "&:hover": { bgcolor: COLORS.infoHover },
-              textTransform: "none",
-              borderRadius: 2,
-              fontWeight: 600,
-              fontSize: 13,
-            }}
-          >
-            Cadastrar entregador
-          </Button>
-        )}
-      </Box>
-
+    <>
       <DeliverymenPanel
         deliverymen={pageItems}
         total={filtered.length}
@@ -142,21 +113,25 @@ const DeliverymenPage = () => {
         onFiltersChange={(changes) =>
           setFilters((current) => ({ ...current, ...changes }))
         }
-        onView={setViewing}
-        onEdit={canManage ? setEditing : undefined}
+        onCreate={canManage ? form.openCreate : undefined}
+        onView={details.openView}
+        onEdit={canManage ? form.openEdit : undefined}
         onDelete={canManage ? setDeleting : undefined}
       />
 
       <DeliverymanDetailsDialog
-        deliveryman={viewing}
-        onClose={() => setViewing(null)}
+        open={details.open}
+        deliveryman={details.record}
+        onClose={details.close}
       />
 
-      <DeliverymanEditDialog
-        deliveryman={editing}
+      <DeliverymanFormDialog
+        open={form.open}
+        busy={createDeliveryman.isPending || updateDeliveryman.isPending}
+        deliveryman={form.record}
         registeredDocuments={registeredDocuments}
-        onSubmit={handleUpdate}
-        onClose={() => setEditing(null)}
+        onSubmit={handleSubmit}
+        onClose={form.close}
       />
 
       <ConfirmDialog
@@ -167,7 +142,7 @@ const DeliverymenPage = () => {
         onConfirm={() => void handleDelete()}
         onClose={() => setDeleting(null)}
       />
-    </Box>
+    </>
   );
 };
 

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Grid } from "@mui/material";
 import { Form, Formik } from "formik";
 import { cpfMask, phoneMask, stripCPF } from "@/shared/lib/masks";
+import FormSection from "@/shared/ui/form/FormSection";
 import FormTextField from "@/shared/ui/form/FormTextField";
 import {
   toDeliverymanInput,
@@ -17,7 +18,6 @@ interface DeliverymanFormProps {
   initialValues: DeliverymanFormValues;
   registeredDocuments: RegisteredDocuments;
   onSubmit: (input: DeliverymanInput) => Promise<boolean>;
-  resetOnSuccess?: boolean;
   requireCpf?: boolean;
   children: (form: { fields: ReactNode; submitting: boolean }) => ReactNode;
 }
@@ -26,7 +26,6 @@ const DeliverymanForm = ({
   initialValues,
   registeredDocuments,
   onSubmit,
-  resetOnSuccess = false,
   requireCpf = true,
   children,
 }: DeliverymanFormProps) => (
@@ -35,9 +34,8 @@ const DeliverymanForm = ({
     validate={(values) =>
       validateDeliverymanForm(values, registeredDocuments, { requireCpf })
     }
-    onSubmit={async (values, { resetForm }) => {
-      const succeeded = await onSubmit(toDeliverymanInput(values));
-      if (succeeded && resetOnSuccess) resetForm();
+    onSubmit={async (values) => {
+      await onSubmit(toDeliverymanInput(values));
     }}
   >
     {({ isSubmitting }) => (
@@ -45,16 +43,16 @@ const DeliverymanForm = ({
         {children({
           submitting: isSubmitting,
           fields: (
-            <>
-              <Grid container spacing={2} sx={{ mb: 1 }}>
-                <Grid size={{ xs: 12, sm: 4 }}>
+            <FormSection title="Dados do entregador">
+              <Grid container spacing={2}>
+                <Grid size={{ xs: 12, sm: 6 }}>
                   <FormTextField
                     name="name"
                     label="Nome *"
                     placeholder="Nome do entregador"
                   />
                 </Grid>
-                <Grid size={{ xs: 12, sm: 4 }}>
+                <Grid size={{ xs: 12, sm: 6 }}>
                   <FormTextField
                     name="lastName"
                     label="Sobrenome *"
@@ -72,10 +70,7 @@ const DeliverymanForm = ({
                     }}
                   />
                 </Grid>
-              </Grid>
-
-              <Grid container spacing={2} sx={{ mb: 1 }}>
-                <Grid size={{ xs: 12, sm: 6 }}>
+                <Grid size={{ xs: 12, sm: 4 }}>
                   <FormTextField
                     name="cpf"
                     label={requireCpf ? "CPF *" : "CPF"}
@@ -87,7 +82,7 @@ const DeliverymanForm = ({
                     }}
                   />
                 </Grid>
-                <Grid size={{ xs: 12, sm: 6 }}>
+                <Grid size={{ xs: 12, sm: 4 }}>
                   <FormTextField
                     name="numberQualification"
                     label="Número da Habilitação *"
@@ -100,7 +95,7 @@ const DeliverymanForm = ({
                   />
                 </Grid>
               </Grid>
-            </>
+            </FormSection>
           ),
         })}
       </Form>
