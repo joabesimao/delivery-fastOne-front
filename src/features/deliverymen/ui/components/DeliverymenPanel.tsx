@@ -1,10 +1,13 @@
 import { Typography } from "@mui/material";
 import { cpfMask, phoneMask } from "@/shared/lib/masks";
+import { COLORS } from "@/shared/theme/colors";
 import {
   useSurfaceColors,
   useSurfaceInputSx,
 } from "@/shared/theme/useSurfaceColors";
+import CreateButton from "@/shared/ui/CreateButton";
 import type { DataTableColumn } from "@/shared/ui/data-table/DataTable";
+import IdChip from "@/shared/ui/data-table/IdChip";
 import RowActions from "@/shared/ui/data-table/RowActions";
 import SurfaceFilter from "@/shared/ui/data-table/SurfaceFilter";
 import SurfacePaginationFooter, {
@@ -21,7 +24,6 @@ import {
   type DeliverymanFilters,
 } from "../../domain/deliveryman";
 
-import { COLORS } from "@/shared/theme/colors";
 interface DeliverymenPanelProps {
   deliverymen: Deliveryman[];
   total: number;
@@ -33,6 +35,7 @@ interface DeliverymenPanelProps {
   paginationProps: PaginationProps;
   onFiltersChange: (changes: Partial<DeliverymanFilters>) => void;
   onSortOrderChange: (sortOrder: SortOrder) => void;
+  onCreate?: () => void;
   onView: (deliveryman: Deliveryman) => void;
   onEdit?: (deliveryman: Deliveryman) => void;
   onDelete?: (deliveryman: Deliveryman) => void;
@@ -49,6 +52,7 @@ const DeliverymenPanel = ({
   paginationProps,
   onFiltersChange,
   onSortOrderChange,
+  onCreate,
   onView,
   onEdit,
   onDelete,
@@ -58,6 +62,7 @@ const DeliverymenPanel = ({
   const bodySx = { color: colors.textBody };
 
   const columns: DataTableColumn<Deliveryman>[] = [
+    { key: "id", header: "#", render: (d) => <IdChip id={d.id} /> },
     {
       key: "name",
       header: "Nome do entregador",
@@ -68,12 +73,6 @@ const DeliverymenPanel = ({
           {deliverymanFullName(d)}
         </Typography>
       ),
-    },
-    {
-      key: "id",
-      header: "ID",
-      render: (d) => d.id,
-      cellSx: { color: colors.textSecondary },
     },
     {
       key: "phone",
@@ -114,7 +113,12 @@ const DeliverymenPanel = ({
       title="Listagem de entregadores"
       loading={loading}
       error={error}
-      loaderColor={COLORS.info}
+      loaderColor={COLORS.brand}
+      actions={
+        onCreate && (
+          <CreateButton onClick={onCreate}>Cadastrar entregador</CreateButton>
+        )
+      }
       filters={
         <>
           <SurfaceFilter label="Buscar entregador" minWidth={200}>
