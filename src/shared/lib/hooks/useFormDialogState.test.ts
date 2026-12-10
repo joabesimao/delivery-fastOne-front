@@ -29,4 +29,10 @@ describe("useFormDialogState", () => {
     act(() => result.current.openCreate());
     expect(result.current).toMatchObject({ open: true, record: null });
   });
+
+  it("abre para visualizar com o registro", () => {
+    const { result } = renderHook(() => useFormDialogState<number>());
+    act(() => result.current.openView(4));
+    expect(result.current).toMatchObject({ open: true, record: 4 });
+  });
 });

@@ -1,10 +1,12 @@
 import { Box, FormControl, MenuItem, Select, Typography } from "@mui/material";
 import PowerSettingsNewIcon from "@mui/icons-material/PowerSettingsNew";
 import { cpfMask } from "@/shared/lib/masks";
+import { COLORS } from "@/shared/theme/colors";
 import {
   useSurfaceColors,
   useSurfaceInputSx,
 } from "@/shared/theme/useSurfaceColors";
+import CreateButton from "@/shared/ui/CreateButton";
 import ActionIconButton from "@/shared/ui/data-table/ActionIconButton";
 import type { DataTableColumn } from "@/shared/ui/data-table/DataTable";
 import RowActions from "@/shared/ui/data-table/RowActions";
@@ -26,7 +28,6 @@ import {
 } from "../../domain/client";
 import ClientStatusChip from "./ClientStatusChip";
 
-import { COLORS } from "@/shared/theme/colors";
 interface ClientsPanelProps {
   clients: Client[];
   total: number;
@@ -39,6 +40,7 @@ interface ClientsPanelProps {
   paginationProps: PaginationProps;
   onFiltersChange: (changes: Partial<ClientFilters>) => void;
   onSortOrderChange: (sortOrder: SortOrder) => void;
+  onCreate: () => void;
   onView: (client: Client) => void;
   onEdit: (client: Client) => void;
   onToggleActive: (client: Client) => void;
@@ -56,6 +58,7 @@ const ClientsPanel = ({
   paginationProps,
   onFiltersChange,
   onSortOrderChange,
+  onCreate,
   onView,
   onEdit,
   onToggleActive,
@@ -155,7 +158,10 @@ const ClientsPanel = ({
       title="Listagem de clientes"
       loading={loading}
       error={error}
-      loaderColor={COLORS.info}
+      loaderColor={COLORS.brand}
+      actions={
+        <CreateButton onClick={onCreate}>Cadastrar cliente</CreateButton>
+      }
       filters={
         <>
           <SurfaceFilter label="Buscar cliente" minWidth={200}>

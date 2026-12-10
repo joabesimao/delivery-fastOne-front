@@ -16,6 +16,7 @@ export const useFormDialogState = <T>(initialOpen = false) => {
     record: state.record,
     openCreate: () => setState({ open: true, record: null }),
     openEdit: (record: T) => setState({ open: true, record }),
+    openView: (record: T) => setState({ open: true, record }),
     close: () => setState((current) => ({ ...current, open: false })),
   };
 };
