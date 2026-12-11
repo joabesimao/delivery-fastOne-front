@@ -27,7 +27,10 @@ const NewOrderDrawer = ({
     anchor="right"
     open={open}
     onClose={onClose}
-    sx={{ "& .MuiDrawer-paper": { width: "100%" } }}
+    sx={{
+      zIndex: (theme) => theme.zIndex.modal,
+      "& .MuiDrawer-paper": { width: "100%" },
+    }}
   >
     <Stack sx={{ height: "100%" }}>
       <Box sx={{ p: 2.5, pb: 0 }}>

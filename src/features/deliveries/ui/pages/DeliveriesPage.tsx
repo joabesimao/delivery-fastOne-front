@@ -1,14 +1,10 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Alert, Box, Button, CircularProgress, Stack } from "@mui/material";
-import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import { ROUTES } from "@/shared/config/routes";
 import { useClientPagination } from "@/shared/lib/hooks/useClientPagination";
 import { useRecencySort } from "@/shared/lib/hooks/useRecencySort";
 import { useConsumedLocationState } from "@/shared/lib/hooks/useConsumedLocationState";
 import { useFiltersFromNavigation } from "@/shared/lib/hooks/useFiltersFromNavigation";
-import BorderedCard from "@/shared/ui/layout/BorderedCard";
-import PageHeader from "@/shared/ui/layout/PageHeader";
 import type { Delivery } from "../../domain/delivery";
 import {
   ALL,
@@ -22,10 +18,8 @@ import {
 import type { PreloadedDeliveryClient } from "../../domain/deliveryOrder";
 import { useDeliveries } from "../../application/deliveryQueries";
 import { useDeliveryRealtimeSync } from "../../application/useDeliveryRealtimeSync";
-import DeliveriesTable from "../components/DeliveriesTable";
-import DeliveryCountCards from "../components/DeliveryCountCards";
+import DeliveriesPanel from "../components/DeliveriesPanel";
 import DeliveryDetailsDialog from "../components/DeliveryDetailsDialog";
-import DeliveryListFilters from "../components/DeliveryListFilters";
 import NewOrderDrawer from "../components/NewOrderDrawer";
 
 interface DeliveriesLocationState {
@@ -59,7 +53,6 @@ const DeliveriesPage = () => {
     () => deliveriesQuery.data ?? [],
     [deliveriesQuery.data],
   );
-  const loading = deliveriesQuery.isPending;
 
   const filtered = useMemo(
     () => filterDeliveries(deliveries, filters),
@@ -107,65 +100,33 @@ const DeliveriesPage = () => {
   };
 
   return (
-    <Stack spacing={2.5}>
-      <PageHeader
-        title="Pedidos de Entrega"
-        badge={loading ? "..." : deliveries.length}
-        description="Gerencie e acompanhe todos os pedidos ativos e finalizados"
-        actions={
-          <Button
-            variant="contained"
-            startIcon={<AddRoundedIcon />}
-            onClick={() => setCreateOpen(true)}
-            sx={{ borderRadius: 999, px: 2.5, whiteSpace: "nowrap" }}
-          >
-            Novo Pedido
-          </Button>
+    <>
+      <DeliveriesPanel
+        deliveries={pageItems}
+        total={sorted.length}
+        loading={deliveriesQuery.isPending}
+        error={
+          deliveriesQuery.isError
+            ? "Erro ao carregar os pedidos de entrega."
+            : null
         }
+        filters={filters}
+        progressCounts={{
+          all: deliveries.length,
+          active: activeCount,
+          finished: deliveries.length - activeCount,
+        }}
+        deliverymen={deliverymen}
+        cities={cities}
+        neighborhoods={neighborhoods}
+        sortOrder={sortOrder}
+        paginationProps={paginationProps}
+        onFiltersChange={changeFilters}
+        onSortOrderChange={setSortOrder}
+        onCreate={() => setCreateOpen(true)}
+        onView={(delivery) => setDetailId(delivery.id)}
+        onFinish={goToFinish}
       />
-
-      <DeliveryCountCards
-        loading={loading}
-        total={deliveries.length}
-        active={activeCount}
-      />
-
-      <BorderedCard>
-        <Stack spacing={2} sx={{ p: 2.5 }}>
-          <DeliveryListFilters
-            filters={filters}
-            loading={loading}
-            counts={{
-              all: deliveries.length,
-              active: activeCount,
-              finished: deliveries.length - activeCount,
-            }}
-            deliverymen={deliverymen}
-            cities={cities}
-            neighborhoods={neighborhoods}
-            sortOrder={sortOrder}
-            onChange={changeFilters}
-            onSortOrderChange={setSortOrder}
-          />
-
-          {deliveriesQuery.isError && (
-            <Alert severity="error">Erro ao carregar as entregas.</Alert>
-          )}
-
-          {loading ? (
-            <Box sx={{ py: 6, display: "flex", justifyContent: "center" }}>
-              <CircularProgress />
-            </Box>
-          ) : (
-            <DeliveriesTable
-              deliveries={pageItems}
-              paginationProps={paginationProps}
-              onOpen={(delivery) => setDetailId(delivery.id)}
-              onFinish={goToFinish}
-            />
-          )}
-        </Stack>
-      </BorderedCard>
 
       <DeliveryDetailsDialog
         delivery={detailDelivery}
@@ -178,7 +139,7 @@ const DeliveriesPage = () => {
         preloadedClient={preloadedClient}
         onClose={closeDrawer}
       />
-    </Stack>
+    </>
   );
 };
 
