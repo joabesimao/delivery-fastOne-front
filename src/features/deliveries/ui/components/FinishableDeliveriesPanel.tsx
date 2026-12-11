@@ -1,27 +1,28 @@
-import type { ComponentProps } from "react";
-import {
-  FormControl,
-  MenuItem,
-  Select,
-  TablePagination,
-  Typography,
-} from "@mui/material";
-import type { SelectOption } from "@/shared/ui/form/FormSelectField";
-import SearchField from "@/shared/ui/form/SearchField";
-import SortOrderSelect from "@/shared/ui/form/SortOrderSelect";
-import type { SortOrder } from "@/shared/lib/sortOrder";
-import type { DataTableColumn } from "@/shared/ui/data-table/DataTable";
-import SurfaceFilter from "@/shared/ui/data-table/SurfaceFilter";
-import SurfacePanel from "@/shared/ui/data-table/SurfacePanel";
-import SurfaceTable from "@/shared/ui/data-table/SurfaceTable";
+import { Box, FormControl, MenuItem, Select, Typography } from "@mui/material";
+import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
+import { formatDate } from "@/shared/lib/date/formatDate";
 import { formatCurrency } from "@/shared/lib/format/currency";
 import { phoneMask } from "@/shared/lib/masks";
-import { formatDate } from "@/shared/lib/date/formatDate";
+import type { SortOrder } from "@/shared/lib/sortOrder";
+import { COLORS } from "@/shared/theme/colors";
 import {
   useSurfaceColors,
   useSurfaceInputSx,
 } from "@/shared/theme/useSurfaceColors";
+import ActionIconButton from "@/shared/ui/data-table/ActionIconButton";
+import type { DataTableColumn } from "@/shared/ui/data-table/DataTable";
+import IdChip from "@/shared/ui/data-table/IdChip";
+import SurfaceFilter from "@/shared/ui/data-table/SurfaceFilter";
+import SurfacePaginationFooter, {
+  type PaginationProps,
+} from "@/shared/ui/data-table/SurfacePaginationFooter";
+import SurfacePanel from "@/shared/ui/data-table/SurfacePanel";
+import SurfaceTable from "@/shared/ui/data-table/SurfaceTable";
+import type { SelectOption } from "@/shared/ui/form/FormSelectField";
+import SearchField from "@/shared/ui/form/SearchField";
+import SortOrderSelect from "@/shared/ui/form/SortOrderSelect";
 import {
+  DELIVERY_STATUS_OPTIONS,
   deliveryStreetLine,
   isFinishedDelivery,
   type Delivery,
@@ -30,29 +31,25 @@ import {
   ALL,
   type FinishableDeliveryFilters,
 } from "../../domain/deliveryFilters";
-import FinishStatusChip from "./FinishStatusChip";
-import { FINISH_STATUS_OPTIONS } from "./finishStatus";
+import DeliveryStatusChip from "./DeliveryStatusChip";
 
-import { COLORS } from "@/shared/theme/colors";
-import { ROWS_PER_PAGE_OPTIONS } from "@/shared/lib/pagination";
 interface FinishableDeliveriesPanelProps {
   deliveries: Delivery[];
+  total: number;
   loading: boolean;
   error: string | null;
   filters: FinishableDeliveryFilters;
   sortOrder: SortOrder;
   onSortOrderChange: (sortOrder: SortOrder) => void;
   deliverymanOptions: SelectOption[];
-  paginationProps: Omit<
-    ComponentProps<typeof TablePagination>,
-    "component" | "rowsPerPageOptions"
-  >;
+  paginationProps: PaginationProps;
   onFiltersChange: (changes: Partial<FinishableDeliveryFilters>) => void;
   onSelect: (delivery: Delivery) => void;
 }
 
 const FinishableDeliveriesPanel = ({
   deliveries,
+  total,
   loading,
   error,
   filters,
@@ -69,12 +66,7 @@ const FinishableDeliveriesPanel = ({
   const bodySx = { color: colors.textBody };
 
   const columns: DataTableColumn<Delivery>[] = [
-    {
-      key: "id",
-      header: "ID",
-      render: (d) => `#${d.id}`,
-      cellSx: { color: colors.textSecondary, fontWeight: 600 },
-    },
+    { key: "id", header: "#", render: (d) => <IdChip id={d.id} /> },
     {
       key: "client",
       header: "Cliente",
@@ -133,16 +125,38 @@ const FinishableDeliveriesPanel = ({
     {
       key: "status",
       header: "Status",
-      render: (d) => <FinishStatusChip status={d.status} compact />,
+      render: (d) => <DeliveryStatusChip status={d.status} />,
+    },
+    {
+      key: "actions",
+      header: "Ações",
+      render: (d) =>
+        isFinishedDelivery(d) ? null : (
+          <Box onClick={(event) => event.stopPropagation()}>
+            <ActionIconButton
+              title="Finalizar entrega"
+              onClick={() => onSelect(d)}
+              color={COLORS.success}
+              hoverColor="#059669"
+              icon={
+                <CheckCircleOutlineIcon
+                  sx={{ fontSize: 18, color: COLORS.white }}
+                />
+              }
+            />
+          </Box>
+        ),
     },
   ];
 
-  const hasFilters = Boolean(filters.search) || filters.status !== ALL;
+  const hasFilters =
+    Boolean(filters.search.trim()) ||
+    filters.status !== ALL ||
+    filters.deliverymanId !== ALL;
 
   return (
     <SurfacePanel
-      title="Pedidos de entrega"
-      description="Clique em uma linha aberta ou em entrega para finalizar o pedido."
+      title="Pedidos para finalizar"
       loading={loading}
       error={error}
       loaderColor={COLORS.brand}
@@ -171,7 +185,7 @@ const FinishableDeliveriesPanel = ({
                 sx={selectSx}
               >
                 <MenuItem value={ALL}>Todos</MenuItem>
-                {FINISH_STATUS_OPTIONS.map((option) => (
+                {DELIVERY_STATUS_OPTIONS.map((option) => (
                   <MenuItem key={option.value} value={option.value}>
                     {option.label}
                   </MenuItem>
@@ -221,19 +235,9 @@ const FinishableDeliveriesPanel = ({
         onRowClick={onSelect}
         isRowClickable={(d) => !isFinishedDelivery(d)}
       />
-      <TablePagination
-        component="div"
-        {...paginationProps}
-        rowsPerPageOptions={ROWS_PER_PAGE_OPTIONS}
-        labelRowsPerPage="Linhas por página:"
-        labelDisplayedRows={({ from, to, count }) =>
-          `${from}–${to} de ${count}`
-        }
-        sx={{
-          borderTop: `1px solid ${colors.border}`,
-          color: colors.textSecondary,
-          fontSize: 13,
-        }}
+      <SurfacePaginationFooter
+        total={total}
+        paginationProps={paginationProps}
       />
     </SurfacePanel>
   );
