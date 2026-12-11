@@ -20,7 +20,7 @@ import { useDeliveries } from "../../application/deliveryQueries";
 import { useDeliveryRealtimeSync } from "../../application/useDeliveryRealtimeSync";
 import DeliveriesPanel from "../components/DeliveriesPanel";
 import DeliveryDetailsDialog from "../components/DeliveryDetailsDialog";
-import NewOrderDrawer from "../components/NewOrderDrawer";
+import NewOrderDialog from "../components/NewOrderDialog";
 
 interface DeliveriesLocationState {
   openCreate?: boolean;
@@ -94,7 +94,7 @@ const DeliveriesPage = () => {
   const goToFinish = (delivery: Delivery) =>
     navigate(ROUTES.finishDelivery, { state: { orderId: delivery.id } });
 
-  const closeDrawer = () => {
+  const closeNewOrder = () => {
     setCreateOpen(false);
     setPreloadedClient(null);
   };
@@ -134,10 +134,10 @@ const DeliveriesPage = () => {
         onFinish={goToFinish}
       />
 
-      <NewOrderDrawer
+      <NewOrderDialog
         open={createOpen}
         preloadedClient={preloadedClient}
-        onClose={closeDrawer}
+        onClose={closeNewOrder}
       />
     </>
   );

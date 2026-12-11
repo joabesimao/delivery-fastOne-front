@@ -51,7 +51,7 @@ vi.mock("../../application/useDeliveryRealtimeSync", () => ({
   useDeliveryRealtimeSync: vi.fn(),
 }));
 
-vi.mock("../components/NewOrderDrawer", () => ({
+vi.mock("../components/NewOrderDialog", () => ({
   default: ({ open }: { open: boolean }) =>
     open ? <div role="dialog" aria-label="Novo pedido" /> : null,
 }));
