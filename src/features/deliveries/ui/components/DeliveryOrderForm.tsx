@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
-import { Box, Button, CircularProgress, Divider, Grid } from "@mui/material";
+import { Box, Button, Grid, Stack } from "@mui/material";
+import PersonAddIcon from "@mui/icons-material/PersonAdd";
 import { Form, Formik } from "formik";
 import type { ClientRegister } from "@/features/clients";
 import FormCurrencyField from "@/shared/ui/form/FormCurrencyField";
-import FormSectionTitle from "@/shared/ui/form/FormSectionTitle";
+import FormSection from "@/shared/ui/form/FormSection";
 import FormSelectField, {
   type SelectOption,
 } from "@/shared/ui/form/FormSelectField";
@@ -18,17 +19,18 @@ import {
 import ClientSearchField from "./ClientSearchField";
 import SelectedClientCard from "./SelectedClientCard";
 
-import { COLORS } from "@/shared/theme/colors";
 interface DeliveryOrderFormProps {
   initialClient: DeliveryOrderClient | null;
   registers: ClientRegister[];
   registersLoading: boolean;
   deliverymanOptions: SelectOption[];
   sheetOptions: ReactNode;
+  onRegisterClient: () => void;
   onSubmit: (
     values: DeliveryOrderFormValues,
     client: DeliveryOrderClient,
   ) => Promise<boolean>;
+  children: (form: { fields: ReactNode; submitting: boolean }) => ReactNode;
 }
 
 const DeliveryOrderForm = ({
@@ -37,7 +39,9 @@ const DeliveryOrderForm = ({
   registersLoading,
   deliverymanOptions,
   sheetOptions,
+  onRegisterClient,
   onSubmit,
+  children,
 }: DeliveryOrderFormProps) => (
   <Formik
     initialValues={toDeliveryOrderFormValues(initialClient)}
@@ -49,93 +53,71 @@ const DeliveryOrderForm = ({
   >
     {({ values, errors, touched, isSubmitting, setFieldValue }) => (
       <Form noValidate>
-        {!initialClient && (
-          <>
-            <FormSectionTitle title="Buscar cliente existente" />
-            <Box sx={{ mb: 1 }}>
-              <ClientSearchField
-                registers={registers}
-                loading={registersLoading}
-                selectedId={values.client?.registerId ?? null}
-                error={touched.client ? errors.client : undefined}
-                onSelect={(register) =>
-                  void setFieldValue(
-                    "client",
-                    register ? toDeliveryOrderClient(register) : null,
-                  )
-                }
-              />
-            </Box>
-            <Divider sx={{ my: 3 }} />
-          </>
-        )}
+        {children({
+          submitting: isSubmitting,
+          fields: (
+            <Stack spacing={3}>
+              <FormSection title="Cliente">
+                <Stack spacing={2}>
+                  {!initialClient && (
+                    <Box>
+                      <ClientSearchField
+                        registers={registers}
+                        loading={registersLoading}
+                        selectedId={values.client?.registerId ?? null}
+                        error={touched.client ? errors.client : undefined}
+                        onSelect={(register) =>
+                          void setFieldValue(
+                            "client",
+                            register ? toDeliveryOrderClient(register) : null,
+                          )
+                        }
+                      />
+                      <Button
+                        size="small"
+                        startIcon={<PersonAddIcon fontSize="small" />}
+                        onClick={onRegisterClient}
+                        sx={{ mt: 1 }}
+                      >
+                        Cadastrar novo cliente
+                      </Button>
+                    </Box>
+                  )}
+                  {values.client?.registerId ? (
+                    <SelectedClientCard client={values.client} />
+                  ) : null}
+                </Stack>
+              </FormSection>
 
-        {values.client?.registerId ? (
-          <>
-            <FormSectionTitle title="Cliente selecionado" />
-            <SelectedClientCard client={values.client} />
-            <Divider sx={{ my: 3 }} />
-          </>
-        ) : null}
+              <FormSection title="Detalhes do pedido">
+                <Grid container spacing={2}>
+                  <Grid size={{ xs: 12 }}>
+                    <FormSelectField
+                      name="deliverymanId"
+                      label="Entregador"
+                      placeholder="Selecione o entregador (opcional)"
+                      options={deliverymanOptions}
+                    />
+                  </Grid>
+                  <Grid size={{ xs: 12, sm: 6 }}>
+                    <FormTextField
+                      name="quantity"
+                      label="Quantidade *"
+                      placeholder="Ex: 5"
+                      type="number"
+                      slotProps={{ htmlInput: { min: 1 } }}
+                    />
+                  </Grid>
+                  <Grid size={{ xs: 12, sm: 6 }}>
+                    <FormCurrencyField name="amount" label="Valor *" />
+                  </Grid>
+                </Grid>
+              </FormSection>
 
-        <FormSectionTitle title="Detalhes do pedido" />
-        <Grid container spacing={2} sx={{ mb: 1 }}>
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <FormSelectField
-              name="deliverymanId"
-              label="Entregador"
-              placeholder="Selecione o entregador (opcional)"
-              options={deliverymanOptions}
-            />
-          </Grid>
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <FormTextField
-              name="quantity"
-              label="Quantidade *"
-              placeholder="Ex: 5"
-              type="number"
-              slotProps={{ htmlInput: { min: 1 } }}
-            />
-          </Grid>
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <FormCurrencyField name="amount" label="Valor *" />
-          </Grid>
-        </Grid>
-
-        <Divider sx={{ mt: 3, mb: 3 }} />
-        {sheetOptions}
-        <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 2 }}>
-          <Button
-            type="reset"
-            variant="outlined"
-            color="inherit"
-            disabled={isSubmitting}
-            sx={{
-              textTransform: "none",
-              borderColor: "divider",
-              color: "text.secondary",
-            }}
-          >
-            Limpar
-          </Button>
-          <Button
-            type="submit"
-            variant="contained"
-            disabled={isSubmitting}
-            sx={{
-              textTransform: "none",
-              bgcolor: COLORS.brand,
-              "&:hover": { bgcolor: COLORS.brandHover },
-            }}
-            startIcon={
-              isSubmitting ? (
-                <CircularProgress size={16} color="inherit" />
-              ) : undefined
-            }
-          >
-            {isSubmitting ? "Enviando..." : "Criar e Despachar"}
-          </Button>
-        </Box>
+              <FormSection title="Folha de entrega">{sheetOptions}</FormSection>
+            </Stack>
+          ),
+        })}
       </Form>
     )}
   </Formik>
