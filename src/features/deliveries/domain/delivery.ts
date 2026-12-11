@@ -1,5 +1,15 @@
 export type DeliveryStatus = "actived" | "delivered" | "finished";
 
+export const DELIVERY_STATUS_LABEL: Record<DeliveryStatus, string> = {
+  actived: "Aguardando aceite",
+  delivered: "Em Trânsito",
+  finished: "Entregue",
+};
+
+export const DELIVERY_STATUS_OPTIONS = (
+  Object.keys(DELIVERY_STATUS_LABEL) as DeliveryStatus[]
+).map((value) => ({ value, label: DELIVERY_STATUS_LABEL[value] }));
+
 export interface DeliveryDeliveryman {
   id: number;
   name: string;
