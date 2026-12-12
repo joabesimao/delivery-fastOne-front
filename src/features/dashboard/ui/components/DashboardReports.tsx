@@ -1,21 +1,36 @@
 import { useMemo } from "react";
-import { Alert, Box, Button, Grid, Stack } from "@mui/material";
+import { Alert, Box, Button, Grid, Stack, Typography } from "@mui/material";
 import AssignmentTurnedInOutlinedIcon from "@mui/icons-material/AssignmentTurnedInOutlined";
 import LocationOnOutlinedIcon from "@mui/icons-material/LocationOnOutlined";
-import PendingActionsOutlinedIcon from "@mui/icons-material/PendingActionsOutlined";
 import PublicOutlinedIcon from "@mui/icons-material/PublicOutlined";
+import RefreshIcon from "@mui/icons-material/Refresh";
+import TaskAltOutlinedIcon from "@mui/icons-material/TaskAltOutlined";
 import { useDeliveries } from "@/features/deliveries";
-import EmptyState from "@/shared/ui/EmptyState";
-import PageHeader from "@/shared/ui/layout/PageHeader";
-import StatCard from "@/shared/ui/StatCard";
+import { COLORS } from "@/shared/theme/colors";
+import { useSurfaceColors } from "@/shared/theme/useSurfaceColors";
+import type { ProportionItem } from "@/shared/ui/charts/ProportionBars";
+import SurfaceCard from "@/shared/ui/data-table/SurfaceCard";
+import MetricTile from "@/shared/ui/MetricTile";
 import {
-  sumValues,
   summarizeDistribution,
+  type DistributionItem,
 } from "../../domain/deliveryDistribution";
 import DistributionCard from "./DistributionCard";
 import ReportsSkeleton from "./ReportsSkeleton";
 
+const toProportion = (
+  items: DistributionItem[],
+  colorOf: (item: DistributionItem) => string,
+): ProportionItem[] =>
+  items.map((item) => ({
+    key: item.name,
+    label: item.name,
+    value: item.value,
+    color: colorOf(item),
+  }));
+
 const DashboardReports = () => {
+  const colors = useSurfaceColors();
   const deliveriesQuery = useDeliveries();
   const summary = useMemo(
     () => summarizeDistribution(deliveriesQuery.data ?? []),
@@ -24,113 +39,115 @@ const DashboardReports = () => {
   const loading = deliveriesQuery.isPending;
   const failed = deliveriesQuery.isError;
   const ready = !loading && !failed;
+  const brand = colors.isDark ? "#6b83f2" : COLORS.brand;
+  const overallColor = (item: DistributionItem) =>
+    item.name === "Finalizadas"
+      ? COLORS.success
+      : colors.isDark
+        ? COLORS.warningHover
+        : COLORS.warning;
 
-  const statCards = [
-    {
-      label: "Bairros atendidos",
-      value: summary.neighborhoods.length,
-      description: "Cobertura geográfica consolidada",
-      icon: <LocationOnOutlinedIcon fontSize="small" />,
-    },
-    {
-      label: "Cidades atendidas",
-      value: summary.cities.length,
-      description: "Distribuição por município",
-      icon: <PublicOutlinedIcon fontSize="small" />,
-    },
+  const metrics = [
     {
       label: "Entregas",
       value: summary.total,
-      description: "Volume total registrado",
-      icon: <AssignmentTurnedInOutlinedIcon fontSize="small" />,
+      hint: "volume total registrado",
+      icon: <AssignmentTurnedInOutlinedIcon />,
     },
     {
       label: "Finalizadas",
       value: summary.finished,
-      description: "Pedidos concluídos com sucesso",
-      icon: <PendingActionsOutlinedIcon fontSize="small" />,
+      hint: "pedidos concluídos",
+      icon: <TaskAltOutlinedIcon />,
+    },
+    {
+      label: "Cidades atendidas",
+      value: summary.cities.length,
+      hint: "com entregas",
+      icon: <PublicOutlinedIcon />,
+    },
+    {
+      label: "Bairros atendidos",
+      value: summary.neighborhoods.length,
+      hint: "com entregas",
+      icon: <LocationOnOutlinedIcon />,
     },
   ];
 
   return (
-    <Box sx={{ display: "grid", gap: 2.5 }}>
-      <PageHeader
-        eyebrow="Analíticos"
-        title="Relatórios de entregas"
-        description="Distribuição percentual das entregas por bairro, cidade e situação geral em uma visualização moderna."
+    <Stack spacing={2}>
+      <SurfaceCard
+        title="Distribuição das entregas"
+        description="Participação de cada bairro, cidade e situação no total de entregas"
         actions={
           <Button
             variant="outlined"
+            startIcon={<RefreshIcon />}
             onClick={() => void deliveriesQuery.refetch()}
             disabled={deliveriesQuery.isFetching}
           >
             Recarregar
           </Button>
         }
-        icon={<AssignmentTurnedInOutlinedIcon />}
-      />
+      >
+        <Box px={3} py={2.5}>
+          {failed ? (
+            <Alert severity="error">
+              Erro ao carregar os relatórios de entregas.
+            </Alert>
+          ) : (
+            <Grid container spacing={2}>
+              {metrics.map((metric) => (
+                <Grid size={{ xs: 12, sm: 6, lg: 3 }} key={metric.label}>
+                  <MetricTile {...metric} loading={loading} />
+                </Grid>
+              ))}
+            </Grid>
+          )}
+        </Box>
+      </SurfaceCard>
 
       {loading && <ReportsSkeleton />}
 
-      {failed && (
-        <Alert severity="error" sx={{ mb: 3 }}>
-          Erro ao carregar os relatórios de entregas.
-        </Alert>
-      )}
-
       {ready && summary.total === 0 && (
-        <EmptyState
-          title="Nenhuma entrega encontrada"
-          description="Não há registros suficientes para gerar relatórios neste momento."
-          icon={<AssignmentTurnedInOutlinedIcon fontSize="large" />}
-        />
+        <Typography
+          sx={{
+            py: 6,
+            textAlign: "center",
+            fontSize: 14,
+            color: colors.textSecondary,
+          }}
+        >
+          Nenhuma entrega registrada para gerar relatórios.
+        </Typography>
       )}
 
       {ready && summary.total > 0 && (
-        <Stack spacing={2.5}>
-          <Grid container spacing={2.5}>
-            {statCards.map((item) => (
-              <Grid size={{ xs: 12, sm: 6, lg: 3 }} key={item.label}>
-                <StatCard {...item} />
-              </Grid>
-            ))}
+        <Grid container spacing={2}>
+          <Grid size={{ xs: 12, lg: 4 }}>
+            <DistributionCard
+              title="Por bairro"
+              description="Bairros com mais entregas"
+              items={toProportion(summary.neighborhoods, () => brand)}
+            />
           </Grid>
-
-          <Grid container spacing={2.5}>
-            <Grid size={{ xs: 12, lg: 4 }}>
-              <DistributionCard
-                title="Por bairro"
-                subtitle={
-                  <>
-                    Total: <strong>{sumValues(summary.neighborhoods)}</strong>{" "}
-                    entregas
-                  </>
-                }
-                data={summary.neighborhoods}
-              />
-            </Grid>
-            <Grid size={{ xs: 12, lg: 4 }}>
-              <DistributionCard
-                title="Por cidade"
-                subtitle={
-                  <>
-                    Total: <strong>{sumValues(summary.cities)}</strong> entregas
-                  </>
-                }
-                data={summary.cities}
-              />
-            </Grid>
-            <Grid size={{ xs: 12, lg: 4 }}>
-              <DistributionCard
-                title="Situação geral"
-                subtitle="Finalizadas vs. pendentes"
-                data={summary.overall}
-              />
-            </Grid>
+          <Grid size={{ xs: 12, lg: 4 }}>
+            <DistributionCard
+              title="Por cidade"
+              description="Cidades com mais entregas"
+              items={toProportion(summary.cities, () => brand)}
+            />
           </Grid>
-        </Stack>
+          <Grid size={{ xs: 12, lg: 4 }}>
+            <DistributionCard
+              title="Situação geral"
+              description="Finalizadas e pendentes"
+              items={toProportion(summary.overall, overallColor)}
+            />
+          </Grid>
+        </Grid>
       )}
-    </Box>
+    </Stack>
   );
 };
 

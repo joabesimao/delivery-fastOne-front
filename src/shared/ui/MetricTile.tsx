@@ -3,10 +3,17 @@ import { Box, Paper, Skeleton, Stack, Typography } from "@mui/material";
 import { COLORS } from "@/shared/theme/colors";
 import { useSurfaceColors } from "@/shared/theme/useSurfaceColors";
 
+export interface MetricDelta {
+  label: string;
+  tone: "positive" | "negative";
+}
+
 interface MetricTileProps {
   label: string;
   value: string | number;
   icon: ReactNode;
+  hint?: string;
+  delta?: MetricDelta;
   loading?: boolean;
 }
 
@@ -14,6 +21,8 @@ const MetricTile = ({
   label,
   value,
   icon,
+  hint,
+  delta,
   loading = false,
 }: MetricTileProps) => {
   const colors = useSurfaceColors();
@@ -66,6 +75,32 @@ const MetricTile = ({
       >
         {loading ? <Skeleton variant="text" width="60%" /> : value}
       </Typography>
+      {(hint || delta) && (
+        <Stack direction="row" spacing={0.75} alignItems="center" mt={0.5}>
+          {delta && (
+            <Typography
+              component="span"
+              sx={{
+                fontSize: 12,
+                fontWeight: 600,
+                color:
+                  delta.tone === "positive" ? COLORS.success : COLORS.danger,
+              }}
+            >
+              {delta.label}
+            </Typography>
+          )}
+          {hint && (
+            <Typography
+              component="span"
+              noWrap
+              sx={{ fontSize: 12, color: colors.textSecondary }}
+            >
+              {hint}
+            </Typography>
+          )}
+        </Stack>
+      )}
     </Paper>
   );
 };

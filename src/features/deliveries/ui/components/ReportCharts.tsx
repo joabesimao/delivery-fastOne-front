@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Box, Grid, Skeleton, Stack, Typography } from "@mui/material";
+import { Box, Grid, Skeleton } from "@mui/material";
 import {
   Bar,
   BarChart,
@@ -11,6 +11,7 @@ import {
 } from "recharts";
 import { COLORS } from "@/shared/theme/colors";
 import { useSurfaceColors } from "@/shared/theme/useSurfaceColors";
+import ProportionBars from "@/shared/ui/charts/ProportionBars";
 import SurfaceCard from "@/shared/ui/data-table/SurfaceCard";
 import {
   DELIVERY_STATUS_LABEL,
@@ -92,62 +93,18 @@ const NeighborhoodChart = ({ data }: { data: CountByName[] }) => {
 };
 
 const StatusBreakdown = ({ data }: { data: ReportChartsProps["byStatus"] }) => {
-  const colors = useSurfaceColors();
-  const total = data.reduce((sum, item) => sum + item.value, 0);
-
+  const { isDark } = useSurfaceColors();
   return (
-    <Stack spacing={2.5} justifyContent="center" minHeight={CHART_HEIGHT}>
-      {data.map((item) => {
-        const percent = total > 0 ? Math.round((item.value / total) * 100) : 0;
-        const label = DELIVERY_STATUS_LABEL[item.status];
-        return (
-          <Box key={item.status}>
-            <Stack
-              direction="row"
-              justifyContent="space-between"
-              alignItems="baseline"
-              mb={0.75}
-            >
-              <Typography
-                sx={{
-                  fontSize: 14,
-                  fontWeight: 600,
-                  color: colors.textPrimary,
-                }}
-              >
-                {label}
-              </Typography>
-              <Typography
-                sx={{
-                  fontSize: 13,
-                  color: colors.textSecondary,
-                  fontVariantNumeric: "tabular-nums",
-                }}
-              >
-                {item.value} pedido(s) · {percent}%
-              </Typography>
-            </Stack>
-            <Box
-              role="meter"
-              aria-label={label}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={percent}
-              sx={{ height: 8, borderRadius: 99, bgcolor: colors.border }}
-            >
-              <Box
-                sx={{
-                  width: `${percent}%`,
-                  height: "100%",
-                  borderRadius: 99,
-                  bgcolor: deliveryStatusChartColor(item.status, colors.isDark),
-                }}
-              />
-            </Box>
-          </Box>
-        );
-      })}
-    </Stack>
+    <ProportionBars
+      unit="pedido(s)"
+      minHeight={CHART_HEIGHT}
+      items={data.map((item) => ({
+        key: item.status,
+        label: DELIVERY_STATUS_LABEL[item.status],
+        value: item.value,
+        color: deliveryStatusChartColor(item.status, isDark),
+      }))}
+    />
   );
 };
 
