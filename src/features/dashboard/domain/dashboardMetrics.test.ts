@@ -4,10 +4,8 @@ import {
   filterByStatus,
   greetingName,
   initialsOf,
-  maxDailyVolume,
   revenueDelta,
   type DashboardMetrics,
-  type DashboardPerformance,
 } from "./dashboardMetrics";
 
 const metrics = (
@@ -21,17 +19,6 @@ const metrics = (
   deliveredRevenuePreviousPeriod: previous,
   cities: 0,
   neighborhoods: 0,
-});
-
-const performance = (totals: number[]): DashboardPerformance => ({
-  days: totals.map((total, i) => ({
-    date: `2025-03-0${i + 1}`,
-    label: `0${i + 1}`,
-    total,
-  })),
-  totalOrders: totals.reduce((a, b) => a + b, 0),
-  avgDeliveryMinutes: null,
-  peakDay: null,
 });
 
 describe("revenueDelta", () => {
@@ -54,21 +41,6 @@ describe("revenueDelta", () => {
   it("retorna null sem período anterior ou sem métricas", () => {
     expect(revenueDelta(metrics(100, null))).toBeNull();
     expect(revenueDelta(undefined)).toBeNull();
-  });
-});
-
-describe("maxDailyVolume", () => {
-  it("retorna o maior total diário", () => {
-    expect(maxDailyVolume(performance([3, 9, 5]))).toBe(9);
-  });
-
-  it("retorna 1 quando todos os dias são zero", () => {
-    expect(maxDailyVolume(performance([0, 0]))).toBe(1);
-  });
-
-  it("retorna 1 sem dias ou sem dados", () => {
-    expect(maxDailyVolume(performance([]))).toBe(1);
-    expect(maxDailyVolume(undefined)).toBe(1);
   });
 });
 

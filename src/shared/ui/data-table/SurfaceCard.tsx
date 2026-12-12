@@ -20,7 +20,13 @@ const SurfaceCard = ({
   return (
     <Paper
       elevation={0}
-      sx={{ bgcolor: colors.cardBg, overflow: "hidden", height: "100%" }}
+      sx={{
+        bgcolor: colors.cardBg,
+        overflow: "hidden",
+        height: "100%",
+        display: "flex",
+        flexDirection: "column",
+      }}
     >
       <Box
         display="flex"

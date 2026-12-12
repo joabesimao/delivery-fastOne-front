@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Delivery } from "@/features/deliveries";
-import { sumValues, summarizeDistribution } from "./deliveryDistribution";
+import { summarizeDistribution } from "./deliveryDistribution";
 
 const delivery = (
   status: Delivery["status"],
@@ -11,21 +11,6 @@ const delivery = (
     status,
     address: { neighborhood, city },
   }) as Delivery;
-
-describe("sumValues", () => {
-  it("soma os valores", () => {
-    expect(
-      sumValues([
-        { name: "a", value: 2 },
-        { name: "b", value: 3 },
-      ]),
-    ).toBe(5);
-  });
-
-  it("retorna 0 para lista vazia", () => {
-    expect(sumValues([])).toBe(0);
-  });
-});
 
 describe("summarizeDistribution", () => {
   it("agrupa por bairro e cidade ordenando por quantidade e depois por nome", () => {

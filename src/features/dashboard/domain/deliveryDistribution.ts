@@ -19,9 +19,6 @@ const countBy = (
   );
 };
 
-export const sumValues = (items: DistributionItem[]): number =>
-  items.reduce((sum, item) => sum + item.value, 0);
-
 export const summarizeDistribution = (deliveries: Delivery[]) => {
   const neighborhoods = countBy(deliveries, (d) => d.address?.neighborhood);
   const cities = countBy(deliveries, (d) => d.address?.city);

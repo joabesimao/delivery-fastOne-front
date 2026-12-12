@@ -6,13 +6,12 @@ import {
   Stack,
   Typography,
 } from "@mui/material";
-import AddRoundedIcon from "@mui/icons-material/AddRounded";
+import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
 import type { RankingItem } from "@/features/deliveries";
 import { COLORS } from "@/shared/theme/colors";
-import BorderedCard from "@/shared/ui/layout/BorderedCard";
+import { useSurfaceColors } from "@/shared/theme/useSurfaceColors";
+import SurfaceCard from "@/shared/ui/data-table/SurfaceCard";
 import { initialsOf } from "../../domain/dashboardMetrics";
-
-const MEDAL_COLORS = [COLORS.warning, COLORS.slate, "#B45309"];
 
 interface TopDeliverymenCardProps {
   ranking: RankingItem[];
@@ -24,106 +23,116 @@ const TopDeliverymenCard = ({
   ranking,
   loading,
   onViewAll,
-}: TopDeliverymenCardProps) => (
-  <BorderedCard sx={{ height: "100%" }}>
-    <Stack spacing={1.75} sx={{ p: 2.5, height: "100%" }}>
-      <Box>
-        <Typography variant="h6" sx={{ fontWeight: 800 }}>
-          Top Entregadores
-        </Typography>
-        <Typography variant="body2" color="text.secondary">
-          Ranking no período selecionado
-        </Typography>
-      </Box>
+}: TopDeliverymenCardProps) => {
+  const colors = useSurfaceColors();
 
-      <Stack spacing={1.25} sx={{ flex: 1 }}>
-        {loading ? (
-          Array.from({ length: 3 }).map((_, index) => (
-            <Skeleton key={index} variant="rounded" height={62} />
-          ))
-        ) : ranking.length === 0 ? (
-          <Typography variant="body2" color="text.secondary">
-            Nenhuma entrega finalizada no período.
-          </Typography>
-        ) : (
-          ranking.map((deliverer, index) => (
-            <Stack
-              key={deliverer.deliverymanId}
-              direction="row"
-              spacing={1.25}
-              alignItems="center"
+  return (
+    <SurfaceCard
+      title="Top entregadores"
+      description="Entregas finalizadas no período"
+    >
+      <Stack flex={1}>
+        <Box component="ol" sx={{ m: 0, p: 0, listStyle: "none", flex: 1 }}>
+          {loading ? (
+            Array.from({ length: 3 }).map((_, index) => (
+              <Box component="li" key={index} px={3} py={1.5}>
+                <Skeleton variant="rounded" height={36} />
+              </Box>
+            ))
+          ) : ranking.length === 0 ? (
+            <Typography
+              component="li"
               sx={{
-                p: 1.25,
-                borderRadius: 2.5,
-                border: 1,
-                borderColor: "divider",
+                px: 3,
+                py: 4,
+                textAlign: "center",
+                fontSize: 14,
+                color: colors.textSecondary,
               }}
             >
-              <Box
-                sx={{
-                  width: 22,
-                  height: 22,
-                  borderRadius: "50%",
-                  display: "grid",
-                  placeItems: "center",
-                  fontSize: 11,
-                  fontWeight: 800,
-                  color: COLORS.white,
-                  bgcolor: MEDAL_COLORS[index] ?? COLORS.slateStrong,
-                  flexShrink: 0,
-                }}
+              Nenhuma entrega finalizada no período.
+            </Typography>
+          ) : (
+            ranking.map((deliverer, index) => (
+              <Stack
+                component="li"
+                key={deliverer.deliverymanId}
+                direction="row"
+                spacing={1.5}
+                alignItems="center"
+                px={3}
+                py={1.5}
+                sx={{ borderBottom: `1px solid ${colors.border}` }}
               >
-                {index + 1}
-              </Box>
-              <Avatar
-                sx={{
-                  width: 38,
-                  height: 38,
-                  bgcolor: "secondary.main",
-                  fontSize: 13,
-                }}
-              >
-                {initialsOf(deliverer.deliverymanName)}
-              </Avatar>
-              <Box sx={{ minWidth: 0, flex: 1 }}>
-                <Typography variant="subtitle2" sx={{ fontWeight: 700 }} noWrap>
+                <Typography
+                  sx={{
+                    width: 24,
+                    fontSize: 13,
+                    fontWeight: 600,
+                    color: colors.textSecondary,
+                    fontVariantNumeric: "tabular-nums",
+                  }}
+                >
+                  {index + 1}º
+                </Typography>
+                <Avatar
+                  sx={{
+                    width: 32,
+                    height: 32,
+                    fontSize: 13,
+                    bgcolor: colors.isDark
+                      ? "rgba(67,97,238,0.24)"
+                      : COLORS.brandSoft,
+                    color: colors.isDark ? "#C7D2FE" : COLORS.brand,
+                  }}
+                >
+                  {initialsOf(deliverer.deliverymanName)}
+                </Avatar>
+                <Typography
+                  noWrap
+                  sx={{
+                    flex: 1,
+                    minWidth: 0,
+                    fontSize: 14,
+                    fontWeight: 600,
+                    color: colors.textPrimary,
+                  }}
+                >
                   {deliverer.deliverymanName}
                 </Typography>
-                <Typography variant="caption" color="text.secondary" noWrap>
-                  Entregador
-                </Typography>
-              </Box>
-              <Box sx={{ textAlign: "right", flexShrink: 0 }}>
                 <Typography
-                  variant="subtitle1"
-                  sx={{ fontWeight: 800, lineHeight: 1 }}
+                  sx={{
+                    fontSize: 13,
+                    color: colors.textSecondary,
+                    fontVariantNumeric: "tabular-nums",
+                  }}
                 >
-                  {deliverer.totalDeliveries}
-                </Typography>
-                <Typography variant="caption" color="text.secondary">
+                  <Box
+                    component="strong"
+                    sx={{ color: colors.textPrimary, fontSize: 15 }}
+                  >
+                    {deliverer.totalDeliveries}
+                  </Box>{" "}
                   entregas
                 </Typography>
-              </Box>
-            </Stack>
-          ))
-        )}
-      </Stack>
+              </Stack>
+            ))
+          )}
+        </Box>
 
-      <Button
-        fullWidth
-        onClick={onViewAll}
-        sx={{ fontWeight: 700, justifyContent: "space-between" }}
-        endIcon={
-          <AddRoundedIcon
-            sx={{ transform: "rotate(45deg)" }}
-            fontSize="small"
-          />
-        }
-      >
-        Ver classificação completa da frota
-      </Button>
-    </Stack>
-  </BorderedCard>
-);
+        <Box px={2} py={1.5}>
+          <Button
+            fullWidth
+            onClick={onViewAll}
+            endIcon={<ArrowForwardRoundedIcon fontSize="small" />}
+            sx={{ justifyContent: "space-between", px: 1.5 }}
+          >
+            Ver ranking completo
+          </Button>
+        </Box>
+      </Stack>
+    </SurfaceCard>
+  );
+};
 
 export default TopDeliverymenCard;

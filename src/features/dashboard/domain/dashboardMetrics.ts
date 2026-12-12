@@ -37,13 +37,6 @@ export const revenueDelta = (
   return `${percent >= 0 ? "+" : ""}${percent.toFixed(1)}%`;
 };
 
-export const maxDailyVolume = (
-  performance: DashboardPerformance | undefined,
-): number =>
-  performance?.days.length
-    ? Math.max(...performance.days.map((d) => d.total), 1)
-    : 1;
-
 export const filterByStatus = (
   deliveries: Delivery[],
   status: DeliveryStatusFilter,
