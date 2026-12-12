@@ -1,13 +1,10 @@
-import type { ReactNode } from "react";
-import { Box, Grid, Skeleton, Stack, Typography } from "@mui/material";
-import { alpha } from "@mui/material/styles";
+import { Grid } from "@mui/material";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
-import MonetizationOnOutlinedIcon from "@mui/icons-material/MonetizationOnOutlined";
-import TagIcon from "@mui/icons-material/Tag";
+import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
+import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
 import TrendingUpOutlinedIcon from "@mui/icons-material/TrendingUpOutlined";
 import { formatCurrency } from "@/shared/lib/format/currency";
-import { COLORS } from "@/shared/theme/colors";
-import BorderedCard from "@/shared/ui/layout/BorderedCard";
+import MetricTile from "@/shared/ui/MetricTile";
 import type { DeliverySummary } from "../../domain/deliveryReport";
 
 interface ReportStatCardsProps {
@@ -15,92 +12,35 @@ interface ReportStatCardsProps {
   loading: boolean;
 }
 
-interface StatCardConfig {
-  icon: ReactNode;
-  color: string;
-  value: string | number;
-  label: string;
-  skeletonWidth: number;
-}
-
 const ReportStatCards = ({ summary, loading }: ReportStatCardsProps) => {
-  const cards: StatCardConfig[] = [
+  const metrics = [
     {
-      icon: <TagIcon fontSize="small" />,
-      color: COLORS.violet,
+      label: "Total de pedidos",
       value: summary.totalOrders,
-      label: "TOTAL DE PEDIDOS",
-      skeletonWidth: 70,
+      icon: <ReceiptLongOutlinedIcon />,
     },
     {
-      icon: <CheckCircleOutlineIcon fontSize="small" />,
-      color: COLORS.success,
+      label: "Finalizados",
       value: summary.finishedCount,
-      label: "FINALIZADOS",
-      skeletonWidth: 70,
+      icon: <CheckCircleOutlineIcon />,
     },
     {
-      icon: <MonetizationOnOutlinedIcon fontSize="small" />,
-      color: "#f97316",
+      label: "Receita total",
       value: formatCurrency(summary.totalRevenue),
-      label: "RECEITA TOTAL",
-      skeletonWidth: 130,
+      icon: <PaymentsOutlinedIcon />,
     },
     {
-      icon: <TrendingUpOutlinedIcon fontSize="small" />,
-      color: "#3b82f6",
+      label: "Ticket médio",
       value: formatCurrency(summary.averageTicket),
-      label: "TICKET MEDIO",
-      skeletonWidth: 130,
+      icon: <TrendingUpOutlinedIcon />,
     },
   ];
 
   return (
     <Grid container spacing={2}>
-      {cards.map((card) => (
-        <Grid key={card.label} size={{ xs: 12, sm: 6, lg: 3 }}>
-          <BorderedCard>
-            <Stack spacing={1} sx={{ p: 2.2 }}>
-              <Box
-                sx={{
-                  width: 34,
-                  height: 34,
-                  borderRadius: 2,
-                  display: "grid",
-                  placeItems: "center",
-                  color: card.color,
-                  bgcolor: (theme) =>
-                    alpha(
-                      card.color,
-                      theme.palette.mode === "dark" ? 0.2 : 0.12,
-                    ),
-                }}
-              >
-                {loading ? (
-                  <Skeleton variant="circular" width={16} height={16} />
-                ) : (
-                  card.icon
-                )}
-              </Box>
-              <Typography
-                variant="h4"
-                sx={{ fontWeight: 700, fontSize: { xs: 31, md: 40 } }}
-              >
-                {loading ? (
-                  <Skeleton variant="text" width={card.skeletonWidth} />
-                ) : (
-                  card.value
-                )}
-              </Typography>
-              <Typography
-                variant="caption"
-                color="text.secondary"
-                sx={{ letterSpacing: 0.6 }}
-              >
-                {card.label}
-              </Typography>
-            </Stack>
-          </BorderedCard>
+      {metrics.map((metric) => (
+        <Grid key={metric.label} size={{ xs: 12, sm: 6, lg: 3 }}>
+          <MetricTile {...metric} loading={loading} />
         </Grid>
       ))}
     </Grid>
