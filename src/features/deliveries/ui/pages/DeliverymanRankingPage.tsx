@@ -1,7 +1,6 @@
 import { useState } from "react";
-import { Alert, Box, CircularProgress } from "@mui/material";
 import { downloadTextFile } from "@/shared/lib/downloadFile";
-import PageHeader from "@/shared/ui/layout/PageHeader";
+import { useToast } from "@/shared/ui/feedback/useToast";
 import {
   defaultRankingFilters,
   hasRankingPeriod,
@@ -15,31 +14,22 @@ import {
   useDeliverymanRanking,
 } from "../../application/deliveryQueries";
 import { useDeliveryRealtimeSync } from "../../application/useDeliveryRealtimeSync";
-import RankingFiltersCard from "../components/RankingFiltersCard";
-import RankingList from "../components/RankingList";
+import RankingPanel from "../components/RankingPanel";
 
 const DeliverymanRankingPage = () => {
+  const toast = useToast();
   const [filters, setFilters] = useState<RankingFilters>(defaultRankingFilters);
   const [query, setQuery] = useState<RankingQuery>(() => ({
     ...filters,
     page: 1,
   }));
   const [exporting, setExporting] = useState(false);
-  const [exportError, setExportError] = useState<string | null>(null);
 
   const rankingQuery = useDeliverymanRanking(query);
-  const loading = rankingQuery.isFetching;
-
-  const applyFilters = (page = 1) => {
-    setExportError(null);
-    setQuery({ ...filters, page });
-  };
-
   useDeliveryRealtimeSync();
 
   const exportCsv = async () => {
     setExporting(true);
-    setExportError(null);
     try {
       const items = await fetchFullRanking(query);
       downloadTextFile(
@@ -48,62 +38,39 @@ const DeliverymanRankingPage = () => {
         "text/csv;charset=utf-8;",
       );
     } catch {
-      setExportError("Erro ao exportar CSV do ranking.");
+      toast.error("Erro ao exportar CSV do ranking.");
     } finally {
       setExporting(false);
     }
   };
 
-  const error = rankingQuery.isError
-    ? "Erro ao carregar ranking de entregadores."
-    : exportError;
-  const ranking = rankingQuery.data;
+  const changePageSize = (pageSize: number) => {
+    setFilters((current) => ({ ...current, pageSize }));
+    setQuery((current) => ({ ...current, pageSize, page: 1 }));
+  };
 
   return (
-    <Box sx={{ maxWidth: 960, mx: "auto", px: { xs: 1, sm: 2 } }}>
-      <Box sx={{ mb: 3 }}>
-        <PageHeader
-          title="Relatório de ranking de entregadores"
-          description="Entregadores com mais entregas finalizadas por período."
-        />
-      </Box>
-
-      <RankingFiltersCard
-        filters={filters}
-        canSubmit={hasRankingPeriod(filters)}
-        canExport={hasRankingPeriod(query)}
-        loading={loading}
-        exporting={exporting}
-        onChange={(changes) =>
-          setFilters((current) => ({ ...current, ...changes }))
-        }
-        onApply={() => applyFilters(1)}
-        onExport={() => void exportCsv()}
-      />
-
-      {loading && (
-        <Box sx={{ display: "flex", justifyContent: "center", py: 6 }}>
-          <CircularProgress />
-        </Box>
-      )}
-
-      {error && (
-        <Alert severity="error" sx={{ mb: 2 }}>
-          {error}
-        </Alert>
-      )}
-
-      {!loading && !error && ranking && ranking.items.length === 0 && (
-        <Alert severity="info">Nenhuma entrega encontrada no período.</Alert>
-      )}
-
-      {!loading && !error && ranking && ranking.items.length > 0 && (
-        <RankingList
-          ranking={ranking}
-          onPageChange={(page) => setQuery((current) => ({ ...current, page }))}
-        />
-      )}
-    </Box>
+    <RankingPanel
+      filters={filters}
+      ranking={rankingQuery.data}
+      pageSize={query.pageSize}
+      loading={rankingQuery.isFetching}
+      exporting={exporting}
+      error={
+        rankingQuery.isError
+          ? "Erro ao carregar ranking de entregadores."
+          : null
+      }
+      canSubmit={hasRankingPeriod(filters)}
+      canExport={hasRankingPeriod(query)}
+      onFiltersChange={(changes) =>
+        setFilters((current) => ({ ...current, ...changes }))
+      }
+      onApply={() => setQuery({ ...filters, page: 1 })}
+      onExport={() => void exportCsv()}
+      onPageChange={(page) => setQuery((current) => ({ ...current, page }))}
+      onPageSizeChange={changePageSize}
+    />
   );
 };
 

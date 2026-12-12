@@ -1,19 +1,13 @@
 import { Chip } from "@mui/material";
 import { alpha } from "@mui/material/styles";
-import { COLORS } from "@/shared/theme/colors";
 import {
   DELIVERY_STATUS_LABEL,
   type DeliveryStatus,
 } from "../../domain/delivery";
-
-const STATUS_COLOR: Record<DeliveryStatus, string> = {
-  actived: COLORS.warning,
-  delivered: COLORS.info,
-  finished: COLORS.success,
-};
+import { DELIVERY_STATUS_COLOR } from "./deliveryStatusColor";
 
 const DeliveryStatusChip = ({ status }: { status: DeliveryStatus }) => {
-  const color = STATUS_COLOR[status];
+  const color = DELIVERY_STATUS_COLOR[status];
   return (
     <Chip
       label={DELIVERY_STATUS_LABEL[status]}

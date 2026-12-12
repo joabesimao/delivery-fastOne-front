@@ -1,8 +1,5 @@
 import { escapeCsvValue } from "@/shared/lib/downloadFile";
-import {
-  DEFAULT_ROWS_PER_PAGE,
-  ROWS_PER_PAGE_OPTIONS,
-} from "@/shared/lib/pagination";
+import { DEFAULT_ROWS_PER_PAGE } from "@/shared/lib/pagination";
 
 export type RankingStatusFilter = "all" | "delivered" | "finished";
 
@@ -31,16 +28,14 @@ export interface RankingPage {
   totalDeliveries: number;
 }
 
-export const RANKING_STATUS_OPTIONS = [
+export const RANKING_STATUS_OPTIONS: {
+  value: RankingStatusFilter;
+  label: string;
+}[] = [
   { value: "all", label: "Todos" },
   { value: "delivered", label: "Entregues" },
   { value: "finished", label: "Finalizadas" },
 ];
-
-export const RANKING_PAGE_SIZE_OPTIONS = ROWS_PER_PAGE_OPTIONS.map((size) => ({
-  value: String(size),
-  label: String(size),
-}));
 
 export const RANKING_EXPORT_PAGE_SIZE = 100;
 

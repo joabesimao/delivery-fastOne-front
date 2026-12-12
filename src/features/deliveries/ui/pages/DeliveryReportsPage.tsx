@@ -1,6 +1,8 @@
 import { useMemo } from "react";
 import { Alert, Box, Button, Grid, Stack, Typography } from "@mui/material";
-import PageHeader from "@/shared/ui/layout/PageHeader";
+import RefreshIcon from "@mui/icons-material/Refresh";
+import { useSurfaceColors } from "@/shared/theme/useSurfaceColors";
+import SurfaceCard from "@/shared/ui/data-table/SurfaceCard";
 import {
   countByNeighborhood,
   countByStatus,
@@ -18,6 +20,7 @@ import ReportStatCards from "../components/ReportStatCards";
 const PERFORMANCE_GRID_SIZE = { xs: 12, md: 6, lg: 4 };
 
 const DeliveryReportsPage = () => {
+  const colors = useSurfaceColors();
   const deliveriesQuery = useDeliveries();
   useDeliveryRealtimeSync();
 
@@ -37,56 +40,64 @@ const DeliveryReportsPage = () => {
   );
 
   return (
-    <Stack spacing={2.2}>
-      <PageHeader
+    <Stack spacing={2}>
+      <SurfaceCard
         title="Relatórios de entregas"
-        description="Análise de desempenho por entregador, bairro e cidade"
-      />
-
-      <Stack
-        direction={{ xs: "column", sm: "row" }}
-        justifyContent="space-between"
-        gap={1.5}
+        description="Desempenho por entregador, bairro e status dos pedidos"
+        actions={
+          <Button
+            variant="outlined"
+            startIcon={<RefreshIcon />}
+            onClick={() => void deliveriesQuery.refetch()}
+            disabled={loading}
+          >
+            Atualizar dados
+          </Button>
+        }
       >
-        <Box />
-        <Button
-          variant="outlined"
-          onClick={() => void deliveriesQuery.refetch()}
-          disabled={loading}
-        >
-          Atualizar dados
-        </Button>
-      </Stack>
+        <Box px={3} py={2.5}>
+          {deliveriesQuery.isError && (
+            <Alert severity="error" sx={{ mb: 2 }}>
+              Erro ao carregar relatório de entregas.
+            </Alert>
+          )}
+          <ReportStatCards summary={report.summary} loading={loading} />
+        </Box>
+      </SurfaceCard>
 
-      {deliveriesQuery.isError && (
-        <Alert severity="error">Erro ao carregar relatório de entregas.</Alert>
-      )}
-
-      <ReportStatCards summary={report.summary} loading={loading} />
-
-      <Box>
-        <Typography
-          variant="overline"
-          color="text.secondary"
-          sx={{ letterSpacing: 1, fontWeight: 700 }}
-        >
-          DESEMPENHO POR ENTREGADOR
-        </Typography>
-      </Box>
-
-      <Grid container spacing={2}>
-        {loading
-          ? [0, 1, 2].map((index) => (
-              <Grid key={index} size={PERFORMANCE_GRID_SIZE}>
-                <DeliverymanPerformanceSkeleton />
-              </Grid>
-            ))
-          : report.performance.map((item) => (
-              <Grid key={item.key} size={PERFORMANCE_GRID_SIZE}>
-                <DeliverymanPerformanceCard item={item} />
-              </Grid>
-            ))}
-      </Grid>
+      <SurfaceCard
+        title="Desempenho por entregador"
+        description="Entregadores com mais pedidos"
+      >
+        <Box px={3} py={2.5}>
+          {!loading && report.performance.length === 0 ? (
+            <Typography
+              sx={{
+                py: 4,
+                textAlign: "center",
+                fontSize: 14,
+                color: colors.textSecondary,
+              }}
+            >
+              Nenhum pedido para analisar.
+            </Typography>
+          ) : (
+            <Grid container spacing={2}>
+              {loading
+                ? [0, 1, 2].map((index) => (
+                    <Grid key={index} size={PERFORMANCE_GRID_SIZE}>
+                      <DeliverymanPerformanceSkeleton />
+                    </Grid>
+                  ))
+                : report.performance.map((item) => (
+                    <Grid key={item.key} size={PERFORMANCE_GRID_SIZE}>
+                      <DeliverymanPerformanceCard item={item} />
+                    </Grid>
+                  ))}
+            </Grid>
+          )}
+        </Box>
+      </SurfaceCard>
 
       <ReportCharts
         loading={loading}

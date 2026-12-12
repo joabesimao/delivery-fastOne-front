@@ -11,6 +11,7 @@ import { downloadTextFile } from "@/shared/lib/downloadFile";
 import useRealtimeSocket from "@/shared/realtime/useRealtimeSocket";
 import { createFakeSocket } from "@/test/fakeSocket";
 import { createTestQueryClient } from "@/test/renderWithQueryClient";
+import { useToast } from "@/shared/ui/feedback/useToast";
 import { deliveriesRepository } from "../../data/deliveriesRepository";
 import { defaultRankingFilters } from "../../domain/deliverymanRanking";
 import DeliverymanRankingPage from "./DeliverymanRankingPage";
@@ -20,6 +21,10 @@ vi.mock("@/shared/lib/downloadFile", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/shared/lib/downloadFile")>()),
   downloadTextFile: vi.fn(),
 }));
+vi.mock("@/shared/ui/feedback/useToast", () => {
+  const toast = { success: vi.fn(), error: vi.fn() };
+  return { useToast: () => toast };
+});
 vi.mock("../../data/deliveriesRepository", () => ({
   deliveriesRepository: { ranking: vi.fn() },
 }));
@@ -99,5 +104,60 @@ describe("DeliverymanRankingPage", () => {
     await waitFor(() =>
       expect(lastRankingCall()).toMatchObject({ startDate: "2020-01-01" }),
     );
+  });
+
+  it("numera a posição considerando a página atual", async () => {
+    vi.mocked(deliveriesRepository.ranking).mockImplementation(async (q) =>
+      q.page === 2
+        ? {
+            ...rankingPage,
+            items: [
+              { deliverymanId: 9, deliverymanName: "Bia", totalDeliveries: 1 },
+            ],
+            page: 2,
+            totalItems: defaults.pageSize + 1,
+            totalPages: 2,
+          }
+        : { ...rankingPage, totalItems: defaults.pageSize + 1, totalPages: 2 },
+    );
+    renderPage();
+    await screen.findByText("Ana");
+    expect(screen.getByText("1º")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: /next page/i }));
+
+    await screen.findByText("Bia");
+    expect(screen.getByText(`${defaults.pageSize + 1}º`)).toBeTruthy();
+  });
+
+  it("volta para a primeira página ao trocar a quantidade por página", async () => {
+    renderPage();
+    await screen.findByText("Ana");
+
+    fireEvent.mouseDown(
+      screen.getByRole("combobox", { name: /linhas por página/i }),
+    );
+    fireEvent.click(screen.getByRole("option", { name: "25" }));
+
+    await waitFor(() =>
+      expect(lastRankingCall()).toMatchObject({ page: 1, pageSize: 25 }),
+    );
+  });
+
+  it("avisa por toast quando a exportação falha, mantendo a lista", async () => {
+    renderPage();
+    await screen.findByText("Ana");
+    vi.mocked(deliveriesRepository.ranking).mockRejectedValueOnce(
+      new Error("falhou"),
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Exportar CSV" }));
+
+    await waitFor(() =>
+      expect(useToast().error).toHaveBeenCalledWith(
+        "Erro ao exportar CSV do ranking.",
+      ),
+    );
+    expect(screen.getByText("Ana")).toBeTruthy();
   });
 });

@@ -5,13 +5,19 @@ import FieldLabel from "@/shared/ui/form/FieldLabel";
 interface SurfaceFilterProps {
   label: string;
   minWidth: number;
+  htmlFor?: string;
   children: ReactNode;
 }
 
-const SurfaceFilter = ({ label, minWidth, children }: SurfaceFilterProps) => {
+const SurfaceFilter = ({
+  label,
+  minWidth,
+  htmlFor,
+  children,
+}: SurfaceFilterProps) => {
   return (
     <Box flex="1" minWidth={minWidth}>
-      <FieldLabel label={label} />
+      <FieldLabel label={label} htmlFor={htmlFor} />
       {children}
     </Box>
   );

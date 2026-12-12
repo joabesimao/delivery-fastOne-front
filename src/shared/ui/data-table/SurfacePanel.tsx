@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { Alert, Box, CircularProgress, Paper, Typography } from "@mui/material";
-import { useSurfaceColors } from "@/shared/theme/useSurfaceColors";
+import { Alert, Box, CircularProgress } from "@mui/material";
+import SurfaceCard from "./SurfaceCard";
 
 interface SurfacePanelProps {
   title: string;
@@ -22,69 +22,26 @@ const SurfacePanel = ({
   error,
   loaderColor,
   children,
-}: SurfacePanelProps) => {
-  const colors = useSurfaceColors();
+}: SurfacePanelProps) => (
+  <SurfaceCard title={title} description={description} actions={actions}>
+    <Box display="flex" flexWrap="wrap" gap={2} px={3} py={2.5}>
+      {filters}
+    </Box>
 
-  return (
-    <Paper
-      elevation={0}
-      sx={{
-        bgcolor: colors.cardBg,
-        overflow: "hidden",
-      }}
-    >
-      <Box
-        display="flex"
-        alignItems="center"
-        justifyContent="space-between"
-        flexWrap="wrap"
-        gap={2}
-        px={3}
-        py={2.5}
-        sx={{ borderBottom: `1px solid ${colors.border}` }}
-      >
-        <Box minWidth={0}>
-          <Typography
-            variant="h6"
-            sx={{ color: colors.textPrimary, fontSize: 18, fontWeight: 600 }}
-          >
-            {title}
-          </Typography>
-          {description && (
-            <Typography
-              variant="body2"
-              sx={{ color: colors.textSecondary, mt: 0.5 }}
-            >
-              {description}
-            </Typography>
-          )}
-        </Box>
-        {actions && (
-          <Box display="flex" gap={1.5}>
-            {actions}
-          </Box>
-        )}
+    {loading && (
+      <Box display="flex" justifyContent="center" py={6}>
+        <CircularProgress sx={{ color: loaderColor }} />
       </Box>
+    )}
 
-      <Box display="flex" flexWrap="wrap" gap={2} px={3} py={2.5}>
-        {filters}
+    {error && (
+      <Box px={3} py={2}>
+        <Alert severity="error">{error}</Alert>
       </Box>
+    )}
 
-      {loading && (
-        <Box display="flex" justifyContent="center" py={6}>
-          <CircularProgress sx={{ color: loaderColor }} />
-        </Box>
-      )}
-
-      {error && (
-        <Box px={3} py={2}>
-          <Alert severity="error">{error}</Alert>
-        </Box>
-      )}
-
-      {!loading && !error && children}
-    </Paper>
-  );
-};
+    {!loading && !error && children}
+  </SurfaceCard>
+);
 
 export default SurfacePanel;
