@@ -1,17 +1,11 @@
-import {
-  Box,
-  Stack,
-  TextField,
-  ToggleButton,
-  ToggleButtonGroup,
-  Typography,
-} from "@mui/material";
+import { Box, Stack, TextField, Typography } from "@mui/material";
 import { COLORS } from "@/shared/theme/colors";
 import {
   useSurfaceColors,
   useSurfaceInputSx,
 } from "@/shared/theme/useSurfaceColors";
 import CreateButton from "@/shared/ui/CreateButton";
+import SegmentedToggle from "@/shared/ui/SegmentedToggle";
 import {
   PERIOD_OPTIONS,
   type DashboardPeriod,
@@ -104,38 +98,12 @@ const DashboardHeader = ({
         spacing={1.25}
         alignItems={{ xs: "stretch", sm: "center" }}
       >
-        <ToggleButtonGroup
-          exclusive
-          size="small"
-          aria-label="Período"
+        <SegmentedToggle
+          label="Período"
           value={period}
-          onChange={(_, value: DashboardPeriod | null) =>
-            value && onPeriodChange(value)
-          }
-          sx={{
-            bgcolor: colors.cardBg,
-            "& .MuiToggleButton-root": {
-              px: 1.5,
-              fontSize: 13,
-              fontWeight: 600,
-              textTransform: "none",
-              color: colors.textSecondary,
-              borderColor: colors.border,
-            },
-            "& .MuiToggleButton-root.Mui-selected": {
-              color: colors.isDark ? "#C7D2FE" : COLORS.brand,
-              bgcolor: colors.isDark
-                ? "rgba(67,97,238,0.24)"
-                : COLORS.brandSoft,
-            },
-          }}
-        >
-          {PERIOD_OPTIONS.map((option) => (
-            <ToggleButton key={option.value} value={option.value}>
-              {option.label}
-            </ToggleButton>
-          ))}
-        </ToggleButtonGroup>
+          options={PERIOD_OPTIONS}
+          onChange={onPeriodChange}
+        />
 
         {period === "custom" && (
           <Stack direction="row" spacing={1}>

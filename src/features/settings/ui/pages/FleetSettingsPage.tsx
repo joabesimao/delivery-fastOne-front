@@ -6,6 +6,7 @@ import {
   useSaveOilChangeConfig,
 } from "@/features/oil-changes";
 import { useActionFeedback } from "@/shared/ui/feedback/useActionFeedback";
+import { COLORS } from "@/shared/theme/colors";
 import { useToast } from "@/shared/ui/feedback/useToast";
 import OilChangeIntervalForm from "../components/OilChangeIntervalForm";
 import SettingsPanel from "../components/SettingsPanel";
@@ -33,10 +34,16 @@ const FleetSettingsPage = () => {
   };
 
   return (
-    <SettingsPanel title="Configurações de frota">
+    <SettingsPanel
+      title="Configurações de frota"
+      description="Valores usados em todos os veículos da frota."
+    >
       {configQuery.isPending ? (
         <Box display="flex" justifyContent="center" py={4}>
-          <CircularProgress />
+          <CircularProgress
+            aria-label="Carregando"
+            sx={{ color: COLORS.brand }}
+          />
         </Box>
       ) : (
         <OilChangeIntervalForm
