@@ -41,7 +41,7 @@ describe("UserFormDialog", () => {
     expect(await screen.findByText("Informe a senha.")).toBeTruthy();
     expect(onSubmit).not.toHaveBeenCalled();
 
-    type(screen.getByPlaceholderText("Mínimo de 6 caracteres"), "segredo1");
+    type(screen.getByPlaceholderText("Mínimo de 8 caracteres"), "segredo1");
     type(screen.getByPlaceholderText("Repita a senha"), "segredo1");
     fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
     await waitFor(() =>
@@ -58,7 +58,7 @@ describe("UserFormDialog", () => {
   it("edita sem senha por padrão e com botão Salvar", async () => {
     const onSubmit = renderDialog(user);
     expect(screen.getByRole("dialog", { name: "Editar usuário" })).toBeTruthy();
-    expect(screen.queryByPlaceholderText("Mínimo de 6 caracteres")).toBeNull();
+    expect(screen.queryByPlaceholderText("Mínimo de 8 caracteres")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
     await waitFor(() =>
       expect(onSubmit).toHaveBeenCalledWith({
@@ -72,7 +72,7 @@ describe("UserFormDialog", () => {
   it("mostra os campos de senha ao marcar Redefinir senha", () => {
     renderDialog(user);
     fireEvent.click(screen.getByLabelText("Redefinir senha"));
-    expect(screen.getByPlaceholderText("Mínimo de 6 caracteres")).toBeTruthy();
+    expect(screen.getByPlaceholderText("Mínimo de 8 caracteres")).toBeTruthy();
     expect(screen.getByPlaceholderText("Repita a senha")).toBeTruthy();
   });
 });

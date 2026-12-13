@@ -17,8 +17,10 @@ const ADMIN_TECH_EMAIL = "admin@fastone.local";
 const DELIVERYMAN_ROLE = "entregador";
 
 export const DEFAULT_CREDENTIALS: LoginCredentials = {
-  login: import.meta.env.VITE_DEFAULT_LOGIN ?? ADMIN_LOGIN,
-  password: import.meta.env.VITE_DEFAULT_PASSWORD ?? "12345678",
+  login: import.meta.env.VITE_DEFAULT_LOGIN ?? "",
+  password: import.meta.env.DEV
+    ? (import.meta.env.VITE_DEFAULT_PASSWORD ?? "")
+    : "",
 };
 
 export const LOGIN_MESSAGES = {

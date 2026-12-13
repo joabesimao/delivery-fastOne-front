@@ -38,7 +38,11 @@ export interface UserInput extends Partial<UserPasswordInput> {
   role: UserRole;
 }
 
-export const MIN_PASSWORD_LENGTH = 6;
+export const MIN_PASSWORD_LENGTH = 8;
+export const MAX_PASSWORD_BYTES = 72;
+
+const byteLength = (value: string): number =>
+  new TextEncoder().encode(value).length;
 
 export const toUserFormValues = (user?: User | null): UserFormValues => ({
   name: user?.name ?? "",
@@ -60,6 +64,8 @@ export const validateUserForm = (
     if (!values.password) errors.password = "Informe a senha.";
     else if (values.password.length < MIN_PASSWORD_LENGTH)
       errors.password = `A senha deve ter ao menos ${MIN_PASSWORD_LENGTH} caracteres.`;
+    else if (byteLength(values.password) > MAX_PASSWORD_BYTES)
+      errors.password = `A senha deve ter no máximo ${MAX_PASSWORD_BYTES} bytes (letras acentuadas contam como 2).`;
 
     if (!values.passwordConfirmation)
       errors.passwordConfirmation = "Confirme a senha.";

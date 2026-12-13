@@ -97,7 +97,7 @@ describe("UsersPage", () => {
       });
     type("Nome do usuário", "Ana");
     type("email@exemplo.com", "ana@fastone.com");
-    type("Mínimo de 6 caracteres", "segredo1");
+    type("Mínimo de 8 caracteres", "segredo1");
     type("Repita a senha", "segredo1");
     fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
   };

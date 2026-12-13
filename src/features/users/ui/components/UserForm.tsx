@@ -6,6 +6,7 @@ import FormPasswordField from "@/shared/ui/form/FormPasswordField";
 import FormSelectField from "@/shared/ui/form/FormSelectField";
 import FormTextField from "@/shared/ui/form/FormTextField";
 import {
+  MIN_PASSWORD_LENGTH,
   ROLE_OPTIONS,
   toUserFormValues,
   toUserInput,
@@ -84,7 +85,7 @@ const UserForm = ({ user = null, onSubmit, children }: UserFormProps) => (
                       <FormPasswordField
                         name="password"
                         label="Senha *"
-                        placeholder="Mínimo de 6 caracteres"
+                        placeholder={`Mínimo de ${MIN_PASSWORD_LENGTH} caracteres`}
                       />
                     </Grid>
                     <Grid size={{ xs: 12, sm: 6 }}>
