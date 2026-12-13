@@ -1,16 +1,15 @@
+import { useState } from "react";
 import {
   Avatar,
   Box,
-  Paper,
-  Stack,
-  Typography,
   IconButton,
   Menu,
   MenuItem,
-  Tooltip,
+  Typography,
 } from "@mui/material";
-import MoreVertIcon from "@mui/icons-material/MoreVert";
-import { useState } from "react";
+import MoreHorizRoundedIcon from "@mui/icons-material/MoreHorizRounded";
+import { COLORS } from "@/shared/theme/colors";
+import { useSurfaceColors } from "@/shared/theme/useSurfaceColors";
 import {
   formatMessageTime,
   toChatImageSrc,
@@ -20,7 +19,7 @@ import {
 interface ChatMessageItemProps {
   message: ChatMessage;
   isOwn: boolean;
-  onDelete?: (messageId: number) => void;
+  onDelete?: (message: ChatMessage) => void;
 }
 
 export const ChatMessageItem = ({
@@ -28,103 +27,86 @@ export const ChatMessageItem = ({
   isOwn,
   onDelete,
 }: ChatMessageItemProps) => {
+  const colors = useSurfaceColors();
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const imageSource = toChatImageSrc(
     message.imageBase64,
     message.imageMimeType,
   );
-  const senderInitial = (message.sender.name || "U").charAt(0).toUpperCase();
+  const senderName = message.sender.name || "Usuário";
+  const otherBubbleBg = colors.isDark ? "#1F2937" : "#F1F3F9";
 
   return (
     <Box
-      className="chat-message-item"
+      component="li"
       sx={{
+        listStyle: "none",
         display: "flex",
         justifyContent: isOwn ? "flex-end" : "flex-start",
         mb: 2,
-        px: { xs: 0.5, sm: 1 },
+        "@keyframes chatMessageIn": {
+          from: { opacity: 0, transform: "translateY(6px)" },
+          to: { opacity: 1, transform: "translateY(0)" },
+        },
+        animation: "chatMessageIn 0.25s ease-out",
+        "@media (prefers-reduced-motion: reduce)": { animation: "none" },
       }}
     >
       <Box
         sx={{
           display: "flex",
-          gap: 1.5,
+          gap: 1.25,
           flexDirection: isOwn ? "row-reverse" : "row",
-          maxWidth: { xs: "90%", sm: "75%", md: "60%" },
           alignItems: "flex-end",
+          maxWidth: { xs: "92%", sm: "75%", md: "60%" },
         }}
       >
-        <Tooltip title={message.sender.name}>
-          <Avatar
+        <Avatar
+          aria-hidden
+          sx={{
+            width: 32,
+            height: 32,
+            fontSize: 13,
+            fontWeight: 600,
+            bgcolor: isOwn ? COLORS.brand : COLORS.navy,
+            flexShrink: 0,
+          }}
+        >
+          {senderName.charAt(0).toUpperCase()}
+        </Avatar>
+
+        <Box minWidth={0}>
+          <Box
             sx={{
-              width: 36,
-              height: 36,
-              fontSize: 14,
-              bgcolor: isOwn ? "primary.main" : "secondary.main",
-              flexShrink: 0,
+              display: "flex",
+              alignItems: "center",
+              gap: 0.75,
+              mb: 0.5,
+              flexDirection: isOwn ? "row-reverse" : "row",
+              fontSize: 12,
+              color: colors.textSecondary,
             }}
           >
-            {senderInitial}
-          </Avatar>
-        </Tooltip>
-
-        <Box sx={{ flex: 1 }}>
-          <Stack
-            direction="row"
-            spacing={1}
-            alignItems="center"
-            sx={{ mb: 0.5 }}
-          >
-            <Box sx={{ flex: 1 }}>
-              <Typography
-                variant="caption"
-                fontWeight={600}
-                sx={{ display: "block", mb: 0.25 }}
-              >
-                {message.sender.name}
-              </Typography>
-              <Stack direction="row" spacing={0.5} alignItems="center">
-                <Typography
-                  variant="caption"
-                  sx={{
-                    opacity: 0.7,
-                    fontSize: "0.7rem",
-                  }}
-                >
-                  {message.unitStore?.name || "Loja"}
-                </Typography>
-                <Typography
-                  variant="caption"
-                  sx={{
-                    opacity: 0.7,
-                    fontSize: "0.7rem",
-                  }}
-                >
-                  •
-                </Typography>
-                <Typography
-                  variant="caption"
-                  sx={{
-                    opacity: 0.7,
-                    fontSize: "0.7rem",
-                  }}
-                >
-                  {formatMessageTime(message.createdAt)}
-                </Typography>
-              </Stack>
-            </Box>
-
+            <Typography
+              component="span"
+              sx={{ fontSize: 13, fontWeight: 600, color: colors.textPrimary }}
+            >
+              {senderName}
+            </Typography>
+            <span>
+              {message.unitStore?.name || "Loja"} ·{" "}
+              {formatMessageTime(message.createdAt)}
+            </span>
             {isOwn && onDelete && (
               <>
                 <IconButton
                   size="small"
-                  onClick={(e) => setAnchorEl(e.currentTarget)}
-                  sx={{
-                    opacity: 0.6,
-                    "&:hover": { opacity: 1 },
-                  }}
+                  aria-label="Ações da mensagem"
+                  aria-haspopup="menu"
+                  onClick={(event) => setAnchorEl(event.currentTarget)}
+                  sx={{ p: 0.25, color: colors.actionIcon }}
                 >
-                  <MoreVertIcon fontSize="small" />
+                  <MoreHorizRoundedIcon fontSize="small" />
                 </IconButton>
                 <Menu
                   anchorEl={anchorEl}
@@ -133,27 +115,27 @@ export const ChatMessageItem = ({
                 >
                   <MenuItem
                     onClick={() => {
-                      onDelete(message.id);
                       setAnchorEl(null);
+                      onDelete(message);
                     }}
-                    sx={{ color: "error.main" }}
+                    sx={{ color: COLORS.danger, fontSize: 14 }}
                   >
-                    Deletar
+                    Excluir mensagem
                   </MenuItem>
                 </Menu>
               </>
             )}
-          </Stack>
+          </Box>
 
-          <Paper
-            elevation={0}
+          <Box
             sx={{
-              p: 1.5,
-              bgcolor: isOwn ? "primary.main" : "grey.100",
-              color: isOwn ? "primary.contrastText" : "text.primary",
+              px: 1.5,
+              py: 1.25,
+              bgcolor: isOwn ? COLORS.brand : otherBubbleBg,
+              color: isOwn ? COLORS.white : colors.textPrimary,
               borderRadius: 2,
-              borderBottomLeftRadius: !isOwn ? 0 : 12,
-              borderBottomRightRadius: isOwn ? 0 : 12,
+              borderBottomRightRadius: isOwn ? 4 : undefined,
+              borderBottomLeftRadius: isOwn ? undefined : 4,
             }}
           >
             {message.text && (
@@ -168,27 +150,21 @@ export const ChatMessageItem = ({
                 {message.text}
               </Typography>
             )}
-
             {imageSource && (
               <Box
                 component="img"
                 src={imageSource}
-                alt="Imagem da mensagem"
+                alt={`Imagem enviada por ${senderName}`}
                 sx={{
                   width: "100%",
                   maxHeight: 300,
                   objectFit: "cover",
-                  borderRadius: 1.5,
+                  borderRadius: 1,
                   display: "block",
-                  cursor: "pointer",
-                  transition: "opacity 0.3s",
-                  "&:hover": {
-                    opacity: 0.9,
-                  },
                 }}
               />
             )}
-          </Paper>
+          </Box>
         </Box>
       </Box>
     </Box>
