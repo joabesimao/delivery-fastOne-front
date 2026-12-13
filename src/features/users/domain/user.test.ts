@@ -85,12 +85,39 @@ describe("validateUserForm", () => {
     ).toEqual({});
   });
 
+  it("segue a regra do backend: mínimo de 8 caracteres", () => {
+    expect(MIN_PASSWORD_LENGTH).toBe(8);
+  });
+
+  it("rejeita senha acima de 72 bytes, contando acentos em UTF-8", () => {
+    const fits = "a".repeat(72);
+    const tooLong = "é".repeat(37);
+    expect(
+      validateUserForm({
+        ...baseValues,
+        resetPassword: true,
+        password: fits,
+        passwordConfirmation: fits,
+      }),
+    ).toEqual({});
+    expect(
+      validateUserForm({
+        ...baseValues,
+        resetPassword: true,
+        password: tooLong,
+        passwordConfirmation: tooLong,
+      }).password,
+    ).toBe(
+      "A senha deve ter no máximo 72 bytes (letras acentuadas contam como 2).",
+    );
+  });
+
   it("detecta confirmação diferente", () => {
     const errors = validateUserForm({
       ...baseValues,
       resetPassword: true,
-      password: "123456",
-      passwordConfirmation: "654321",
+      password: "12345678",
+      passwordConfirmation: "87654321",
     });
     expect(errors.passwordConfirmation).toBe("As senhas não coincidem.");
     expect(errors.password).toBeUndefined();

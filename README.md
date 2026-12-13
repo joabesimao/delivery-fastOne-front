@@ -73,9 +73,9 @@ VITE_DB_NAME=CadClient
 VITE_DB_HOST=localhost
 VITE_DB_PORT=3306
 
-# Auth
-VITE_DEFAULT_LOGIN=admin
-VITE_DEFAULT_PASSWORD=12345678
+# Auth (opcional: pré-preenche o login; a senha só é usada em desenvolvimento)
+VITE_DEFAULT_LOGIN=
+VITE_DEFAULT_PASSWORD=
 
 # Empresa
 VITE_DELIVERY_COMPANY_NAME=FastOne Delivery
@@ -203,14 +203,9 @@ Antes de criar UI nova, procure em `shared/ui`: listagens com `SurfacePanel`, `S
 
 ## 🔑 Credenciais Padrão (Demo)
 
-Para fins de teste e demonstração, as credenciais abaixo estão configuradas no `.env`:
+O admin de demonstração é criado pelo seed do backend (`npm run seed` no `nodejs-backend-delivery-manager`). Em produção o seed exige `SEED_ADMIN_PASSWORD`.
 
-```
-Login: admin
-Senha: 12345678
-```
-
-**⚠️ Altere estas credenciais em produção!**
+Para não digitar o login a cada teste local, defina `VITE_DEFAULT_LOGIN` e `VITE_DEFAULT_PASSWORD` no seu `.env`. A senha só é pré-preenchida em `npm run dev`: o build de produção nunca a inclui no bundle, e o `Dockerfile.public` não define nenhuma credencial.
 
 ---
 
