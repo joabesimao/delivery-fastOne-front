@@ -4,6 +4,7 @@ import { DialogContent } from "@mui/material";
 import { useClientRegisters } from "@/features/clients";
 import { deliverymanFullName, useDeliverymen } from "@/features/deliverymen";
 import { ROUTES } from "@/shared/config/routes";
+import { OPEN_CREATE_STATE } from "@/shared/lib/hooks/useOpenCreateOnArrival";
 import FormDialog from "@/shared/ui/dialogs/FormDialog";
 import FormDialogActions from "@/shared/ui/dialogs/FormDialogActions";
 import { useActionFeedback } from "@/shared/ui/feedback/useActionFeedback";
@@ -91,7 +92,9 @@ const NewOrderDialog = ({
           registers={registersQuery.data ?? []}
           registersLoading={registersQuery.isPending}
           deliverymanOptions={deliverymanOptions}
-          onRegisterClient={() => navigate(ROUTES.registerClient)}
+          onRegisterClient={() =>
+            navigate(ROUTES.clients, { state: OPEN_CREATE_STATE })
+          }
           onSubmit={handleSubmit}
           sheetOptions={
             <DeliverySheetOptions

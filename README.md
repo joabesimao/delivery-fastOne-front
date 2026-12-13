@@ -193,11 +193,11 @@ Use `src/features/vehicles` como referência:
 1. **domain/**: tipos da entidade, valores do formulário, validação e a conversão formulário → payload (`toVehicleInput`), tudo em funções puras
 2. **data/**: repository com o DTO da API e o mapeamento para a entidade (`vehiclesRepository`)
 3. **application/**: query keys e hooks `useQuery`/`useMutation`; as mutations invalidam a lista, sem `refreshKey`
-4. **ui/components/**: componentes que só recebem props (`VehicleForm`, `VehicleTable`, `VehicleEditDialog`)
+4. **ui/components/**: componentes que só recebem props (`VehicleForm`, `VehiclesPanel`, `VehicleFormDialog`)
 5. **ui/pages/**: a página orquestra os hooks e o feedback (`useToast`)
 6. **index.ts**: exporta só o que outras partes usam e entra no router via `lazy`
 
-Antes de criar UI nova, procure em `shared/ui` (`DataTable`, `RowActions`, `ConfirmDialog`, `FormCard`, `FormActions`, `FieldLabel`, `SectionHeader`).
+Antes de criar UI nova, procure em `shared/ui`: listagens com `SurfacePanel`, `SurfaceTable`, `SurfaceFilter`, `RowActions` e `CreateButton`; cadastro e edição em modal com `FormDialog`, `FormSection` e `FormDialogActions` (estado via `useFormDialogState`); detalhes com `DetailDialog`; exclusão com `ConfirmDialog`; seletor de opções com `SegmentedToggle`.
 
 ---
 

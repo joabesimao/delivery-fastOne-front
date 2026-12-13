@@ -8,6 +8,7 @@ import {
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ROUTES } from "@/shared/config/routes";
+import { OPEN_CREATE_STATE } from "@/shared/lib/hooks/useOpenCreateOnArrival";
 import type { PreloadedDeliveryClient } from "../../domain/deliveryOrder";
 import NewOrderDialog from "./NewOrderDialog";
 
@@ -65,7 +66,7 @@ const renderDialog = (
           />
         ),
       },
-      { path: ROUTES.registerClient, element: <p>Cadastro de cliente</p> },
+      { path: ROUTES.clients, element: <p>Cadastro de cliente</p> },
     ],
     { initialEntries: [ROUTES.deliveries] },
   );
@@ -177,6 +178,7 @@ describe("NewOrderDialog", () => {
     fireEvent.click(
       within(dialog()).getByRole("button", { name: "Cadastrar novo cliente" }),
     );
-    expect(router.state.location.pathname).toBe(ROUTES.registerClient);
+    expect(router.state.location.pathname).toBe(ROUTES.clients);
+    expect(router.state.location.state).toEqual(OPEN_CREATE_STATE);
   });
 });
