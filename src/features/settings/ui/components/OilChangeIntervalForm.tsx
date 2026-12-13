@@ -1,9 +1,16 @@
-import { useState } from "react";
-import { Box, Button, CircularProgress, Stack, TextField } from "@mui/material";
-import BuildIcon from "@mui/icons-material/Build";
+import { useState, type FormEvent } from "react";
+import {
+  Button,
+  CircularProgress,
+  InputAdornment,
+  Stack,
+  TextField,
+} from "@mui/material";
+import BuildOutlinedIcon from "@mui/icons-material/BuildOutlined";
+import { COLORS } from "@/shared/theme/colors";
+import { useSurfaceInputSx } from "@/shared/theme/useSurfaceColors";
 import SettingRow from "./SettingRow";
 
-import { COLORS } from "@/shared/theme/colors";
 interface OilChangeIntervalFormProps {
   initialIntervalKm: string;
   saving: boolean;
@@ -16,44 +23,62 @@ const OilChangeIntervalForm = ({
   onSave,
 }: OilChangeIntervalFormProps) => {
   const [intervalKm, setIntervalKm] = useState(initialIntervalKm);
+  const inputSx = useSurfaceInputSx();
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    onSave(intervalKm);
+  };
 
   return (
-    <Stack spacing={3}>
-      <SettingRow
-        wrap
-        icon={<BuildIcon sx={{ color: COLORS.brand, fontSize: 28 }} />}
-        title="Intervalo de troca de óleo"
-        description="Km utilizado para calcular a próxima troca em todos os veículos."
-        action={
+    <SettingRow
+      icon={<BuildOutlinedIcon sx={{ color: COLORS.brand }} />}
+      title="Intervalo de troca de óleo"
+      description="Km utilizado para calcular a próxima troca em todos os veículos."
+      action={({ titleId, descriptionId }) => (
+        <Stack
+          component="form"
+          noValidate
+          onSubmit={handleSubmit}
+          direction="row"
+          spacing={1.5}
+          alignItems="center"
+        >
           <TextField
             size="small"
             type="number"
-            slotProps={{ htmlInput: { min: 1 } }}
             value={intervalKm}
-            onChange={(e) => setIntervalKm(e.target.value)}
-            sx={{ width: 140 }}
-            label="Km"
+            onChange={(event) => setIntervalKm(event.target.value)}
+            sx={{ ...inputSx, width: 150 }}
+            slotProps={{
+              htmlInput: {
+                min: 1,
+                "aria-labelledby": titleId,
+                "aria-describedby": descriptionId,
+              },
+              input: {
+                endAdornment: (
+                  <InputAdornment position="end">km</InputAdornment>
+                ),
+              },
+            }}
           />
-        }
-      />
-      <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
-        <Button
-          variant="contained"
-          disabled={saving}
-          onClick={() => onSave(intervalKm)}
-          sx={{
-            textTransform: "none",
-            bgcolor: COLORS.brand,
-            "&:hover": { bgcolor: COLORS.brandHover },
-          }}
-          startIcon={
-            saving ? <CircularProgress size={16} color="inherit" /> : undefined
-          }
-        >
-          {saving ? "Salvando..." : "Salvar"}
-        </Button>
-      </Box>
-    </Stack>
+          <Button
+            type="submit"
+            variant="contained"
+            disabled={saving}
+            aria-label={saving ? "Salvando" : undefined}
+            sx={{ minWidth: 88 }}
+          >
+            {saving ? (
+              <CircularProgress size={20} aria-hidden color="inherit" />
+            ) : (
+              "Salvar"
+            )}
+          </Button>
+        </Stack>
+      )}
+    />
   );
 };
 
