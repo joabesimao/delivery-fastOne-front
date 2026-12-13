@@ -1,11 +1,12 @@
-import { Avatar, Box, Stack, Typography } from "@mui/material";
+import { Box, Typography } from "@mui/material";
+import { COLORS } from "@/shared/theme/colors";
+import { useSurfaceColors } from "@/shared/theme/useSurfaceColors";
 import {
   formatMessageDayTime,
   toChatImageSrc,
   type ChatMessage,
 } from "../../domain/chatMessage";
 
-import { COLORS } from "@/shared/theme/colors";
 const ChatWidgetBubble = ({
   message,
   mine,
@@ -13,50 +14,53 @@ const ChatWidgetBubble = ({
   message: ChatMessage;
   mine: boolean;
 }) => {
+  const colors = useSurfaceColors();
   const imageUrl = toChatImageSrc(message.imageBase64, message.imageMimeType);
+  const senderName = message.sender.name || "Usuário";
 
   return (
     <Box
-      sx={{ display: "flex", justifyContent: mine ? "flex-end" : "flex-start" }}
+      component="li"
+      sx={{
+        listStyle: "none",
+        display: "flex",
+        justifyContent: mine ? "flex-end" : "flex-start",
+      }}
     >
       <Box
         sx={{
-          maxWidth: "90%",
-          px: 1.25,
-          py: 0.9,
-          borderRadius: 1.25,
-          bgcolor: mine ? COLORS.chatBubbleMine : COLORS.white,
-          boxShadow: "0 1px 2px rgba(0,0,0,0.08)",
-          border: "1px solid rgba(0,0,0,0.06)",
+          maxWidth: "85%",
+          px: 1.5,
+          py: 1,
+          borderRadius: 2,
+          borderBottomRightRadius: mine ? 4 : undefined,
+          borderBottomLeftRadius: mine ? undefined : 4,
+          bgcolor: mine ? COLORS.brand : colors.cardBg,
+          color: mine ? COLORS.white : colors.textPrimary,
+          border: mine ? "none" : `1px solid ${colors.border}`,
         }}
       >
-        <Stack
-          direction="row"
-          spacing={0.75}
-          alignItems="center"
-          sx={{ mb: 0.4 }}
-        >
-          <Avatar sx={{ width: 20, height: 20, fontSize: 10 }}>
-            {(message.sender.name || "U").charAt(0).toUpperCase()}
-          </Avatar>
+        {!mine && (
           <Typography
-            variant="caption"
-            fontWeight={700}
-            color="text.secondary"
             noWrap
+            sx={{
+              fontSize: 12,
+              fontWeight: 600,
+              color: colors.isDark ? "#A5B4FC" : COLORS.brand,
+              mb: 0.25,
+            }}
           >
-            {message.sender.name}
+            {senderName}
           </Typography>
-        </Stack>
+        )}
 
         {message.text && (
           <Typography
             variant="body2"
-            color="text.primary"
             sx={{
               whiteSpace: "pre-wrap",
               wordBreak: "break-word",
-              lineHeight: 1.35,
+              lineHeight: 1.4,
             }}
           >
             {message.text}
@@ -67,23 +71,28 @@ const ChatWidgetBubble = ({
           <Box
             component="img"
             src={imageUrl}
-            alt="foto"
+            alt={`Imagem enviada por ${senderName}`}
             sx={{
               mt: message.text ? 0.75 : 0,
               width: "100%",
               borderRadius: 1,
               maxHeight: 260,
               objectFit: "cover",
+              display: "block",
             }}
           />
         )}
 
         <Typography
-          variant="caption"
-          color="text.secondary"
-          sx={{ display: "block", mt: 0.45, lineHeight: 1.2 }}
+          sx={{
+            display: "block",
+            mt: 0.5,
+            fontSize: 11,
+            lineHeight: 1.2,
+            color: mine ? "#E0E7FF" : colors.textSecondary,
+          }}
         >
-          {message.unitStore?.name || "Loja"} •{" "}
+          {message.unitStore?.name || "Loja"} ·{" "}
           {formatMessageDayTime(message.createdAt)}
         </Typography>
       </Box>

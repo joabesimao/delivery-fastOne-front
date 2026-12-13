@@ -21,9 +21,4 @@ export const COLORS = {
   violet: "#8B5CF6",
   slate: "#94A3B8",
   slateStrong: "#64748B",
-  chatGreen: "#25D366",
-  chatGreenHover: "#1DAE54",
-  chatGreenDisabled: "#9ADFB6",
-  chatTeal: "#128C7E",
-  chatBubbleMine: "#DCF8C6",
 } as const;
