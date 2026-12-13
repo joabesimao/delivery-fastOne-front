@@ -102,6 +102,14 @@ export const toSendPayload = (
   unitStoreId: selectedUnitId ? Number(selectedUnitId) : undefined,
 });
 
+export const messagesOfStore = (
+  messages: ChatMessage[],
+  unitId: string,
+): ChatMessage[] =>
+  unitId
+    ? messages.filter((message) => message.unitStoreId === Number(unitId))
+    : messages;
+
 export const defaultUnitIdOf = (session: ChatSession): string =>
   session.account.unitStoreId ? String(session.account.unitStoreId) : "";
 

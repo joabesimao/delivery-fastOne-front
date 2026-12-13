@@ -1,162 +1,145 @@
-import { Box, Stack, CircularProgress, Typography } from "@mui/material";
-import { useEffect, useRef, useMemo } from "react";
+import { useEffect, useMemo, useRef, type ReactNode } from "react";
+import { Box, CircularProgress, Stack, Typography } from "@mui/material";
+import ForumOutlinedIcon from "@mui/icons-material/ForumOutlined";
+import { COLORS } from "@/shared/theme/colors";
+import { useSurfaceColors } from "@/shared/theme/useSurfaceColors";
 import {
   formatDateHeader,
   groupMessagesByDate,
   type ChatMessage,
 } from "../../domain/chatMessage";
 import { ChatMessageItem } from "./ChatMessageItem";
-import InboxIcon from "@mui/icons-material/Inbox";
 
 interface ChatMessagesProps {
   messages: ChatMessage[];
   loading: boolean;
   currentUserId?: number;
-  onDeleteMessage?: (messageId: number) => void;
-  selectedStoreId?: string;
+  onDeleteMessage?: (message: ChatMessage) => void;
+  emptyTitle?: string;
+  emptyHint?: string;
 }
+
+const Centered = ({ children }: { children: ReactNode }) => (
+  <Box
+    sx={{
+      height: "100%",
+      minHeight: 240,
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      textAlign: "center",
+    }}
+  >
+    {children}
+  </Box>
+);
 
 export const ChatMessages = ({
   messages,
   loading,
   currentUserId,
   onDeleteMessage,
-  selectedStoreId,
+  emptyTitle = "Nenhuma mensagem ainda",
+  emptyHint = "Envie a primeira mensagem para sua rede.",
 }: ChatMessagesProps) => {
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const colors = useSurfaceColors();
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const filteredMessages = useMemo(() => {
-    if (!selectedStoreId) {
-      return messages;
-    }
-
-    return messages.filter(
-      (msg) => msg.unitStoreId === parseInt(selectedStoreId),
-    );
-  }, [messages, selectedStoreId]);
-
   const groupedMessages = useMemo(
-    () => groupMessagesByDate(filteredMessages),
-    [filteredMessages],
+    () => groupMessagesByDate(messages),
+    [messages],
   );
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [filteredMessages.length]);
+    const container = containerRef.current;
+    if (container) container.scrollTop = container.scrollHeight;
+  }, [messages.length, loading]);
 
   if (loading) {
     return (
-      <Box
-        sx={{
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-          height: { xs: 360, md: 460 },
-        }}
-      >
-        <Stack spacing={2} alignItems="center">
-          <CircularProgress size={40} />
-          <Typography variant="body2" color="text.secondary">
+      <Centered>
+        <Stack spacing={1.5} alignItems="center">
+          <CircularProgress size={32} sx={{ color: COLORS.brand }} />
+          <Typography variant="body2" sx={{ color: colors.textSecondary }}>
             Carregando mensagens...
           </Typography>
         </Stack>
-      </Box>
+      </Centered>
     );
   }
 
-  if (filteredMessages.length === 0) {
+  if (messages.length === 0) {
     return (
-      <Box
-        sx={{
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-          height: { xs: 360, md: 460 },
-          py: 4,
-        }}
-      >
-        <Stack spacing={2} alignItems="center">
-          <InboxIcon
-            sx={{
-              fontSize: 48,
-              opacity: 0.5,
-            }}
+      <Centered>
+        <Stack spacing={1} alignItems="center">
+          <ForumOutlinedIcon
+            aria-hidden
+            sx={{ fontSize: 40, color: colors.actionIcon }}
           />
-          <Typography variant="body1" color="text.secondary" align="center">
-            Nenhuma mensagem ainda
+          <Typography sx={{ fontWeight: 600, color: colors.textPrimary }}>
+            {emptyTitle}
           </Typography>
-          <Typography variant="caption" color="text.secondary" align="center">
-            Envie a primeira mensagem para sua rede
+          <Typography variant="body2" sx={{ color: colors.textSecondary }}>
+            {emptyHint}
           </Typography>
         </Stack>
-      </Box>
+      </Centered>
     );
   }
 
   return (
     <Box
       ref={containerRef}
+      tabIndex={0}
+      role="region"
+      aria-label="Mensagens"
       sx={{
-        height: { xs: 360, md: 460 },
+        height: "100%",
         overflowY: "auto",
-        pr: 1,
-        "&::-webkit-scrollbar": {
-          width: 6,
-        },
-        "&::-webkit-scrollbar-track": {
-          bgcolor: "transparent",
-        },
-        "&::-webkit-scrollbar-thumb": {
-          bgcolor: "divider",
-          borderRadius: 3,
-          "&:hover": {
-            bgcolor: "action.hover",
-          },
+        px: { xs: 2, sm: 3 },
+        "&:focus-visible": {
+          outline: `2px solid ${COLORS.brand}`,
+          outlineOffset: -2,
         },
       }}
     >
-      <Stack spacing={0} sx={{ pb: 2 }}>
-        {groupedMessages.map((group) => (
-          <Box key={group.date}>
-            <Box
+      {groupedMessages.map((group) => (
+        <Box
+          key={group.date}
+          component="section"
+          aria-label={formatDateHeader(group.date)}
+        >
+          <Box
+            aria-hidden
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: 1.5,
+              my: 2,
+              "&::before, &::after": {
+                content: '""',
+                flex: 1,
+                height: "1px",
+                bgcolor: colors.border,
+              },
+            }}
+          >
+            <Typography
+              component="span"
               sx={{
-                display: "flex",
-                alignItems: "center",
-                gap: 1.5,
-                my: 2,
-                px: 1,
+                px: 1.25,
+                py: 0.25,
+                fontSize: 12,
+                fontWeight: 600,
+                borderRadius: 1,
+                bgcolor: colors.actionBg,
+                color: colors.textSecondary,
               }}
             >
-              <Box
-                sx={{
-                  flex: 1,
-                  height: 1,
-                  bgcolor: "divider",
-                }}
-              />
-              <Typography
-                variant="caption"
-                sx={{
-                  px: 1,
-                  py: 0.5,
-                  bgcolor: "grey.100",
-                  borderRadius: 1,
-                  fontWeight: 600,
-                  color: "text.secondary",
-                }}
-              >
-                {formatDateHeader(group.date)}
-              </Typography>
-              <Box
-                sx={{
-                  flex: 1,
-                  height: 1,
-                  bgcolor: "divider",
-                }}
-              />
-            </Box>
-
+              {formatDateHeader(group.date)}
+            </Typography>
+          </Box>
+          <Box component="ul" sx={{ m: 0, p: 0 }}>
             {group.messages.map((message) => (
               <ChatMessageItem
                 key={message.id}
@@ -166,9 +149,8 @@ export const ChatMessages = ({
               />
             ))}
           </Box>
-        ))}
-      </Stack>
-      <div ref={messagesEndRef} />
+        </Box>
+      ))}
     </Box>
   );
 };

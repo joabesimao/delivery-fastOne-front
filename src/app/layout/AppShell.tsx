@@ -186,7 +186,7 @@ const AppShell = ({ children }: { children?: ReactNode }) => {
         </Box>
       </Box>
 
-      <FloatingChatWidget />
+      {pathname !== ROUTES.chat && <FloatingChatWidget />}
     </Box>
   );
 };

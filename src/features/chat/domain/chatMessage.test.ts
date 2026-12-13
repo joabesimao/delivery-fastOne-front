@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { makeChatMessage } from "@/test/chatFixtures";
 import {
   applyTypingEvent,
   canSendMessage,
@@ -9,6 +10,7 @@ import {
   formatMessageTime,
   groupMessagesByDate,
   incrementUnread,
+  messagesOfStore,
   searchResultsLabel,
   toChatImageSrc,
   toSendPayload,
@@ -257,5 +259,13 @@ describe("searchResultsLabel", () => {
     expect(searchResultsLabel(1, "ana")).toBe('1 resultado para "ana"');
     expect(searchResultsLabel(0, "x")).toBe('0 resultados para "x"');
     expect(searchResultsLabel(2, "x")).toBe('2 resultados para "x"');
+  });
+
+  it("messagesOfStore filtra pela loja escolhida e mantém tudo sem loja", () => {
+    const centro = makeChatMessage({ id: 1, unitStoreId: 10 });
+    const norte = makeChatMessage({ id: 2, unitStoreId: 20 });
+
+    expect(messagesOfStore([centro, norte], "20")).toEqual([norte]);
+    expect(messagesOfStore([centro, norte], "")).toEqual([centro, norte]);
   });
 });
