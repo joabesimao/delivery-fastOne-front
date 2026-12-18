@@ -5,6 +5,7 @@ import { useDeliveries } from "@/features/deliveries";
 import { ROUTES } from "@/shared/config/routes";
 import { useResettablePage } from "@/shared/lib/hooks/useResettablePage";
 import { formatLongDate } from "@/shared/lib/date/formatDate";
+import { sortByRecency } from "@/shared/lib/sortOrder";
 import useRealtimeConnection from "@/shared/realtime/useRealtimeConnection";
 import { session } from "@/shared/session/session";
 import {
@@ -49,7 +50,11 @@ const DashboardOverview = () => {
   const deliveriesQuery = useDeliveries();
 
   const filtered = useMemo(
-    () => filterByStatus(deliveriesQuery.data ?? [], status),
+    () =>
+      sortByRecency(
+        filterByStatus(deliveriesQuery.data ?? [], status),
+        "recent",
+      ),
     [deliveriesQuery.data, status],
   );
   const pageItems = filtered.slice(
