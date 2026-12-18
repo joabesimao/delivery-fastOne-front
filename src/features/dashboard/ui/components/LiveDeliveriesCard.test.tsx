@@ -93,6 +93,7 @@ describe("LiveDeliveriesCard", () => {
       "Aguardando aceite",
       "Em Trânsito",
       "Entregue",
+      "Cancelado",
     ]);
     expect(handlers.onStatusChange).toHaveBeenCalledWith("delivered");
   });

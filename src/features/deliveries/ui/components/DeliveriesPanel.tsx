@@ -7,6 +7,7 @@ import {
   Stack,
   Typography,
 } from "@mui/material";
+import CancelOutlinedIcon from "@mui/icons-material/CancelOutlined";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import { formatDateTime } from "@/shared/lib/date/formatDate";
 import { formatCurrency } from "@/shared/lib/format/currency";
@@ -31,7 +32,7 @@ import SearchField from "@/shared/ui/form/SearchField";
 import SortOrderSelect from "@/shared/ui/form/SortOrderSelect";
 import {
   deliveryStreetLine,
-  isFinishedDelivery,
+  isOpenDelivery,
   type Delivery,
   type DeliveryDeliveryman,
 } from "../../domain/delivery";
@@ -47,6 +48,7 @@ const PROGRESS_OPTIONS: { value: DeliveryProgressFilter; label: string }[] = [
   { value: ALL, label: "Todos" },
   { value: "active", label: "Em andamento" },
   { value: "finished", label: "Finalizados" },
+  { value: "canceled", label: "Cancelados" },
 ];
 
 const initials = ({ name, lastName }: DeliveryDeliveryman) =>
@@ -76,6 +78,7 @@ interface DeliveriesPanelProps {
   onCreate: () => void;
   onView: (delivery: Delivery) => void;
   onFinish: (delivery: Delivery) => void;
+  onCancel?: (delivery: Delivery) => void;
 }
 
 const DeliveriesPanel = ({
@@ -95,6 +98,7 @@ const DeliveriesPanel = ({
   onCreate,
   onView,
   onFinish,
+  onCancel,
 }: DeliveriesPanelProps) => {
   const colors = useSurfaceColors();
   const inputSx = useSurfaceInputSx();
@@ -180,7 +184,7 @@ const DeliveriesPanel = ({
       render: (d) => (
         <Box onClick={(event) => event.stopPropagation()}>
           <RowActions onView={() => onView(d)}>
-            {!isFinishedDelivery(d) && (
+            {isOpenDelivery(d) && (
               <ActionIconButton
                 title="Finalizar entrega"
                 onClick={() => onFinish(d)}
@@ -188,6 +192,19 @@ const DeliveriesPanel = ({
                 hoverColor="#059669"
                 icon={
                   <CheckCircleOutlineIcon
+                    sx={{ fontSize: 18, color: COLORS.white }}
+                  />
+                }
+              />
+            )}
+            {onCancel && isOpenDelivery(d) && (
+              <ActionIconButton
+                title="Cancelar pedido"
+                onClick={() => onCancel(d)}
+                color={COLORS.danger}
+                hoverColor={COLORS.danger}
+                icon={
+                  <CancelOutlinedIcon
                     sx={{ fontSize: 18, color: COLORS.white }}
                   />
                 }

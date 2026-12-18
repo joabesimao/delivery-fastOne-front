@@ -12,6 +12,7 @@ import {
   Stack,
   Typography,
 } from "@mui/material";
+import CancelOutlinedIcon from "@mui/icons-material/CancelOutlined";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import CloseIcon from "@mui/icons-material/Close";
 import { formatDateTime } from "@/shared/lib/date/formatDate";
@@ -21,7 +22,7 @@ import InfoField from "@/shared/ui/InfoField";
 import {
   deliveryDeliverymanName,
   deliveryStreetLine,
-  isFinishedDelivery,
+  isOpenDelivery,
   type Delivery,
 } from "../../domain/delivery";
 import DeliveryStatusChip from "./DeliveryStatusChip";
@@ -30,6 +31,7 @@ interface DeliveryDetailsDialogProps {
   delivery: Delivery | null;
   onClose: () => void;
   onFinish: (delivery: Delivery) => void;
+  onCancel?: (delivery: Delivery) => void;
 }
 
 interface DetailField {
@@ -73,6 +75,7 @@ const DeliveryDetailsDialog = ({
   delivery,
   onClose,
   onFinish,
+  onCancel,
 }: DeliveryDetailsDialogProps) => (
   <Dialog open={Boolean(delivery)} onClose={onClose} fullWidth maxWidth="sm">
     {delivery && (
@@ -185,7 +188,18 @@ const DeliveryDetailsDialog = ({
           >
             Fechar
           </Button>
-          {!isFinishedDelivery(delivery) && (
+          {onCancel && isOpenDelivery(delivery) && (
+            <Button
+              variant="outlined"
+              color="error"
+              startIcon={<CancelOutlinedIcon fontSize="small" />}
+              onClick={() => onCancel(delivery)}
+              sx={{ textTransform: "none" }}
+            >
+              Cancelar pedido
+            </Button>
+          )}
+          {isOpenDelivery(delivery) && (
             <Button
               variant="contained"
               color="success"

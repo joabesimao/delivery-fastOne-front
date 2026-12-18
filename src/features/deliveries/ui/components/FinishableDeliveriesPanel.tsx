@@ -22,13 +22,13 @@ import type { SelectOption } from "@/shared/ui/form/FormSelectField";
 import SearchField from "@/shared/ui/form/SearchField";
 import SortOrderSelect from "@/shared/ui/form/SortOrderSelect";
 import {
-  DELIVERY_STATUS_OPTIONS,
   deliveryStreetLine,
-  isFinishedDelivery,
+  isOpenDelivery,
   type Delivery,
 } from "../../domain/delivery";
 import {
   ALL,
+  FINISHABLE_STATUS_OPTIONS,
   type FinishableDeliveryFilters,
 } from "../../domain/deliveryFilters";
 import DeliveryStatusChip from "./DeliveryStatusChip";
@@ -131,7 +131,7 @@ const FinishableDeliveriesPanel = ({
       key: "actions",
       header: "Ações",
       render: (d) =>
-        isFinishedDelivery(d) ? null : (
+        !isOpenDelivery(d) ? null : (
           <Box onClick={(event) => event.stopPropagation()}>
             <ActionIconButton
               title="Finalizar entrega"
@@ -185,7 +185,7 @@ const FinishableDeliveriesPanel = ({
                 sx={selectSx}
               >
                 <MenuItem value={ALL}>Todos</MenuItem>
-                {DELIVERY_STATUS_OPTIONS.map((option) => (
+                {FINISHABLE_STATUS_OPTIONS.map((option) => (
                   <MenuItem key={option.value} value={option.value}>
                     {option.label}
                   </MenuItem>
@@ -233,7 +233,7 @@ const FinishableDeliveriesPanel = ({
             : "Nenhum pedido encontrado no momento."
         }
         onRowClick={onSelect}
-        isRowClickable={(d) => !isFinishedDelivery(d)}
+        isRowClickable={(d) => isOpenDelivery(d)}
       />
       <SurfacePaginationFooter
         total={total}

@@ -53,10 +53,11 @@ describe("filterDeliveries", () => {
     makeDelivery({ id: 1, status: "actived" }),
     makeDelivery({ id: 2, status: "delivered" }),
     makeDelivery({ id: 3, status: "finished" }),
+    makeDelivery({ id: 4, status: "canceled" }),
   ];
 
   it("sem filtros retorna todas", () => {
-    expect(filterDeliveries(deliveries, noFilters)).toHaveLength(3);
+    expect(filterDeliveries(deliveries, noFilters)).toHaveLength(4);
   });
 
   it("progress active inclui entregues e exclui finalizadas", () => {
@@ -73,6 +74,14 @@ describe("filterDeliveries", () => {
       progress: "finished",
     });
     expect(result.map((d) => d.id)).toEqual([3]);
+  });
+
+  it("progress canceled retorna só canceladas", () => {
+    const result = filterDeliveries(deliveries, {
+      ...noFilters,
+      progress: "canceled",
+    });
+    expect(result.map((d) => d.id)).toEqual([4]);
   });
 
   it("busca por nome do cliente, rua ou id, ignorando caixa e espaços", () => {
@@ -184,6 +193,16 @@ describe("filterFinishableDeliveries", () => {
     expect(result.map((d) => d.id)).toEqual([2]);
   });
 
+  it("descarta pedidos cancelados", () => {
+    const withCanceled = [...list, makeDelivery({ id: 9, status: "canceled" })];
+    const result = filterFinishableDeliveries(withCanceled, {
+      search: "",
+      status: ALL,
+      deliverymanId: ALL,
+    });
+    expect(result.map((d) => d.id)).toEqual([1, 2]);
+  });
+
   it("busca por nome do entregador, cidade e bairro", () => {
     const base = { status: ALL, deliverymanId: ALL } as const;
     const ids = (search: string) =>
@@ -214,12 +233,13 @@ describe("filterFinishableDeliveries", () => {
 });
 
 describe("countActiveDeliveries", () => {
-  it("conta tudo que não está finalizado", () => {
+  it("conta só aguardando aceite e em trânsito", () => {
     expect(
       countActiveDeliveries([
         makeDelivery({ status: "actived" }),
         makeDelivery({ status: "delivered" }),
         makeDelivery({ status: "finished" }),
+        makeDelivery({ status: "canceled" }),
       ]),
     ).toBe(2);
     expect(countActiveDeliveries([])).toBe(0);

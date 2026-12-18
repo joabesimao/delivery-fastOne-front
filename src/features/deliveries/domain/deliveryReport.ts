@@ -1,5 +1,6 @@
 import {
   deliveryDeliverymanName,
+  isCanceledDelivery,
   isFinishedDelivery,
   type Delivery,
   type DeliveryStatus,
@@ -34,6 +35,7 @@ const DELIVERY_STATUSES: DeliveryStatus[] = [
   "actived",
   "delivered",
   "finished",
+  "canceled",
 ];
 
 const amountOf = (delivery: Delivery) => Number(delivery.amount || 0);
@@ -41,10 +43,11 @@ const amountOf = (delivery: Delivery) => Number(delivery.amount || 0);
 export const summarizeDeliveries = (
   deliveries: Delivery[],
 ): DeliverySummary => {
-  const finished = deliveries.filter(isFinishedDelivery);
+  const counted = deliveries.filter((d) => !isCanceledDelivery(d));
+  const finished = counted.filter(isFinishedDelivery);
   const totalRevenue = finished.reduce((sum, d) => sum + amountOf(d), 0);
   return {
-    totalOrders: deliveries.length,
+    totalOrders: counted.length,
     finishedCount: finished.length,
     totalRevenue,
     averageTicket: finished.length > 0 ? totalRevenue / finished.length : 0,
@@ -57,14 +60,13 @@ export const topDeliverymenPerformance = (
   const byKey = new Map<string, DeliverymanPerformance>();
 
   deliveries.forEach((delivery) => {
-    const key = delivery.deliverymanId
-      ? `dm-${delivery.deliverymanId}`
-      : `order-${delivery.id}`;
+    if (!delivery.deliverymanId || isCanceledDelivery(delivery)) return;
+    const key = `dm-${delivery.deliverymanId}`;
     const current = byKey.get(key) ?? {
       key,
       name: delivery.deliveryman
         ? deliveryDeliverymanName(delivery.deliveryman)
-        : "Sem entregador",
+        : `Entregador #${delivery.deliverymanId}`,
       phone: delivery.deliveryman?.phone || "-",
       total: 0,
       finished: 0,
@@ -101,6 +103,7 @@ export const topDeliverymenPerformance = (
 export const countByNeighborhood = (deliveries: Delivery[]): CountByName[] => {
   const counts = new Map<string, number>();
   deliveries.forEach((delivery) => {
+    if (isCanceledDelivery(delivery)) return;
     const name = delivery.address.neighborhood.trim() || "Sem bairro";
     counts.set(name, (counts.get(name) ?? 0) + 1);
   });

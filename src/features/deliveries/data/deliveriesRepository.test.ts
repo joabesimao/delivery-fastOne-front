@@ -183,6 +183,18 @@ describe("deliveriesRepository", () => {
     });
   });
 
+  describe("cancel", () => {
+    it("envia PUT /orderDelivery/:id com status canceled", async () => {
+      vi.mocked(httpClient.put).mockResolvedValue({ data: {} });
+
+      await deliveriesRepository.cancel(8);
+
+      expect(httpClient.put).toHaveBeenCalledWith("/orderDelivery/8", {
+        status: "canceled",
+      });
+    });
+  });
+
   describe("ranking", () => {
     const query = {
       startDate: "2026-01-01",

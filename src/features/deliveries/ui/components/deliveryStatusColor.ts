@@ -5,6 +5,7 @@ export const DELIVERY_STATUS_COLOR: Record<DeliveryStatus, string> = {
   actived: COLORS.warning,
   delivered: COLORS.info,
   finished: COLORS.success,
+  canceled: COLORS.danger,
 };
 
 export const deliveryStatusChartColor = (

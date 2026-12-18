@@ -1,5 +1,5 @@
 export type { Delivery, DeliveryStatus } from "./domain/delivery";
-export { deliveryDeliverymanName } from "./domain/delivery";
+export { deliveryDeliverymanName, isCanceledDelivery } from "./domain/delivery";
 export type { RankingItem } from "./domain/deliverymanRanking";
 export {
   deliveryKeys,

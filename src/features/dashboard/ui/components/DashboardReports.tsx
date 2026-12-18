@@ -40,12 +40,11 @@ const DashboardReports = () => {
   const failed = deliveriesQuery.isError;
   const ready = !loading && !failed;
   const brand = colors.isDark ? "#6b83f2" : COLORS.brand;
-  const overallColor = (item: DistributionItem) =>
-    item.name === "Finalizadas"
-      ? COLORS.success
-      : colors.isDark
-        ? COLORS.warningHover
-        : COLORS.warning;
+  const overallColor = (item: DistributionItem) => {
+    if (item.name === "Finalizadas") return COLORS.success;
+    if (item.name === "Cancelados") return COLORS.danger;
+    return colors.isDark ? COLORS.warningHover : COLORS.warning;
+  };
 
   const metrics = [
     {
@@ -141,7 +140,7 @@ const DashboardReports = () => {
           <Grid size={{ xs: 12, lg: 4 }}>
             <DistributionCard
               title="Situação geral"
-              description="Finalizadas e pendentes"
+              description="Finalizadas, pendentes e canceladas"
               items={toProportion(summary.overall, overallColor)}
             />
           </Grid>

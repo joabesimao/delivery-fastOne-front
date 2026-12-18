@@ -46,6 +46,14 @@ export const useFinishDelivery = () => {
   });
 };
 
+export const useCancelDelivery = () => {
+  const invalidate = useInvalidateDeliveries();
+  return useMutation({
+    mutationFn: (id: number) => deliveriesRepository.cancel(id),
+    onSuccess: invalidate,
+  });
+};
+
 export const useDeliverymanRanking = (query: RankingQuery) =>
   useQuery({
     queryKey: deliveryKeys.ranking(query),

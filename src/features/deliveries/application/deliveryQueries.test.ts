@@ -6,6 +6,7 @@ import type { RankingPage } from "../domain/deliverymanRanking";
 import {
   deliveryKeys,
   fetchFullRanking,
+  useCancelDelivery,
   useCreateDelivery,
   useDeliveries,
   useDeliverymanRanking,
@@ -17,6 +18,7 @@ vi.mock("../data/deliveriesRepository", () => ({
     list: vi.fn(),
     create: vi.fn(),
     finish: vi.fn(),
+    cancel: vi.fn(),
     ranking: vi.fn(),
   },
 }));
@@ -108,6 +110,17 @@ describe("mutações de entrega", () => {
     const input = { paymentMethod: "pix" } as never;
     await act(() => result.current.mutateAsync({ id: 3, input }));
     expect(deliveriesRepository.finish).toHaveBeenCalledWith(3, input);
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: deliveryKeys.all });
+  });
+
+  it("useCancelDelivery cancela pelo id e invalida", async () => {
+    vi.mocked(deliveriesRepository.cancel).mockResolvedValue(undefined);
+    const { result, queryClient } = renderHookWithQueryClient(() =>
+      useCancelDelivery(),
+    );
+    const invalidate = vi.spyOn(queryClient, "invalidateQueries");
+    await act(() => result.current.mutateAsync(5));
+    expect(deliveriesRepository.cancel).toHaveBeenCalledWith(5);
     expect(invalidate).toHaveBeenCalledWith({ queryKey: deliveryKeys.all });
   });
 

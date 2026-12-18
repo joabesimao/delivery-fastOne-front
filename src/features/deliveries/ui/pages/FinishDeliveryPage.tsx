@@ -9,7 +9,7 @@ import {
   filterFinishableDeliveries,
   type FinishableDeliveryFilters,
 } from "../../domain/deliveryFilters";
-import { isFinishedDelivery } from "../../domain/delivery";
+import { isOpenDelivery } from "../../domain/delivery";
 import type { FinishDeliveryInput } from "../../domain/finishDelivery";
 import {
   useDeliveries,
@@ -58,8 +58,7 @@ const FinishDeliveryPage = () => {
   );
 
   const selected =
-    deliveries.find((d) => d.id === selectedId && !isFinishedDelivery(d)) ??
-    null;
+    deliveries.find((d) => d.id === selectedId && isOpenDelivery(d)) ?? null;
 
   const handleFinish = async (input: FinishDeliveryInput) => {
     if (!selected) return false;

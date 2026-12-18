@@ -42,6 +42,11 @@ const deliveries = [
     status: "finished",
     client: { name: "João Reis", phone: "" },
   }),
+  delivery({
+    id: 3,
+    status: "canceled",
+    client: { name: "Rita Melo", phone: "" },
+  }),
 ];
 
 vi.mock("../../application/deliveryQueries", () => ({
@@ -92,6 +97,15 @@ describe("FinishDeliveryPage", () => {
     expect(
       screen.getAllByRole("button", { name: "Finalizar entrega" }),
     ).toHaveLength(1);
+  });
+
+  it("não lista pedidos cancelados nem oferece o status cancelado", () => {
+    renderPage();
+    expect(screen.queryByText("Rita Melo")).toBeNull();
+    const filter = screen.getByText("Status do pedido")
+      .parentElement as HTMLElement;
+    fireEvent.mouseDown(within(filter).getByRole("combobox"));
+    expect(screen.queryByRole("option", { name: "Cancelado" })).toBeNull();
   });
 
   it("filtra pelo status com os rótulos da lista de pedidos", () => {
