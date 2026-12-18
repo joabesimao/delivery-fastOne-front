@@ -1,5 +1,12 @@
 import type { FleetRecord } from "@/features/fleet";
 import { isoToDateOnly, todayIsoDate } from "@/shared/lib/date/dateOnly";
+import {
+  formatCurrencyFromNumber,
+  parseCurrencyToNumber,
+} from "@/shared/lib/masks";
+
+const MAX_PRICE_PER_LITER = 9_999_999;
+const MAX_TOTAL_VALUE = 99_999_999;
 
 export interface FuelRefill extends FleetRecord {
   id: number;
@@ -40,10 +47,11 @@ export const computeTotalValue = (
   liters: string,
   pricePerLiter: string,
 ): string => {
-  const total = Number(liters) * Number(pricePerLiter);
-  return liters && pricePerLiter && Number.isFinite(total) && total > 0
-    ? total.toFixed(2)
-    : "";
+  const milli = Math.round(parseCurrencyToNumber(pricePerLiter) * 1000);
+  const centiLiters = Math.round(Number(liters) * 100);
+  if (!liters || !(milli > 0) || !(centiLiters > 0)) return "";
+  const cents = Math.floor((milli * centiLiters + 500) / 1000);
+  return cents > 0 ? formatCurrencyFromNumber(cents / 100) : "";
 };
 
 export const fuelConsumption = (refill: FuelRefill): string => {
@@ -69,8 +77,10 @@ export const toFuelRefillFormValues = (
   km: String(refill.km),
   liters: String(refill.liters),
   pricePerLiter:
-    refill.pricePerLiter === null ? "" : String(refill.pricePerLiter),
-  totalValue: String(refill.totalValue),
+    refill.pricePerLiter === null
+      ? ""
+      : formatCurrencyFromNumber(refill.pricePerLiter, 3),
+  totalValue: formatCurrencyFromNumber(refill.totalValue),
   refillDate: isoToDateOnly(refill.refillDate),
 });
 
@@ -84,10 +94,14 @@ export const validateFuelRefillForm = (
     errors.km = "Informe o km do abastecimento.";
   if (!values.liters || Number(values.liters) <= 0)
     errors.liters = "Informe os litros abastecidos.";
-  if (!values.pricePerLiter || Number(values.pricePerLiter) <= 0)
-    errors.pricePerLiter = "Informe o preço do litro.";
-  if (!values.totalValue || Number(values.totalValue) <= 0)
-    errors.totalValue = "Informe o valor pago.";
+  const pricePerLiter = parseCurrencyToNumber(values.pricePerLiter);
+  if (!(pricePerLiter > 0)) errors.pricePerLiter = "Informe o preço do litro.";
+  else if (pricePerLiter > MAX_PRICE_PER_LITER)
+    errors.pricePerLiter = "Preço do litro acima do permitido.";
+  const totalValue = parseCurrencyToNumber(values.totalValue);
+  if (!(totalValue > 0)) errors.totalValue = "Informe o valor pago.";
+  else if (totalValue > MAX_TOTAL_VALUE)
+    errors.totalValue = "Valor pago acima do permitido.";
   if (!values.refillDate)
     errors.refillDate = "Informe a data do abastecimento.";
   return errors;
@@ -100,7 +114,7 @@ export const toFuelRefillInput = (
   deliverymanId: Number(values.deliverymanId),
   km: Number(values.km),
   liters: Number(values.liters),
-  pricePerLiter: Number(values.pricePerLiter),
-  totalValue: Number(values.totalValue),
+  pricePerLiter: parseCurrencyToNumber(values.pricePerLiter),
+  totalValue: parseCurrencyToNumber(values.totalValue),
   refillDate: values.refillDate,
 });

@@ -24,8 +24,16 @@ export const useFleetOptions = () => {
       deliverymanOptions.map((o) => [Number(o.value), o.label]),
     );
 
+    const deliverymanIdByVehicle = new Map<string, string>();
+    (vehicles ?? []).forEach((v) => {
+      if (v.deliverymanId !== null) {
+        deliverymanIdByVehicle.set(String(v.id), String(v.deliverymanId));
+      }
+    });
+
     return {
       vehicleOptions,
+      deliverymanIdByVehicle,
       deliverymanOptions,
       vehicleLabelOf: (record: FleetRecord) =>
         record.vehicle

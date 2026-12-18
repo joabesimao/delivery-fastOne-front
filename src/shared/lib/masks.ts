@@ -65,15 +65,15 @@ export const isValidCPF = (value: string = ""): boolean => {
   );
 };
 
-export const currencyInputMask = (value: string = "") => {
+export const currencyInputMask = (value: string = "", decimals = 2) => {
   const digitsOnly = value.replace(/\D/g, "");
 
   if (!digitsOnly) return "";
 
   const normalizedDigits = digitsOnly.replace(/^0+(?=\d)/, "") || "0";
-  const centsPadded = normalizedDigits.padStart(3, "0");
-  const integerPart = centsPadded.slice(0, -2);
-  const decimalPart = centsPadded.slice(-2);
+  const centsPadded = normalizedDigits.padStart(decimals + 1, "0");
+  const integerPart = centsPadded.slice(0, -decimals);
+  const decimalPart = centsPadded.slice(-decimals);
   const integerWithThousand = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 
   return `${integerWithThousand},${decimalPart}`;
@@ -119,9 +119,9 @@ export const parseCurrencyToNumber = (value: unknown): number => {
   return Number.isNaN(parsed) ? Number.NaN : parsed;
 };
 
-export const formatCurrencyFromNumber = (value: number) => {
+export const formatCurrencyFromNumber = (value: number, decimals = 2) => {
   return value.toLocaleString("pt-BR", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
   });
 };

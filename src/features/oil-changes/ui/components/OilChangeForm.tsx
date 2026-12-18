@@ -1,3 +1,4 @@
+import { deliverymanForVehicle } from "@/features/fleet";
 import type { ReactNode } from "react";
 import { Grid } from "@mui/material";
 import { Form, Formik } from "formik";
@@ -18,6 +19,7 @@ interface OilChangeFormProps {
   initialValues: OilChangeFormValues;
   vehicleOptions: SelectOption[];
   deliverymanOptions: SelectOption[];
+  deliverymanByVehicle?: Map<string, string>;
   nextChangeInterval?: number;
   onSubmit: (input: OilChangeInput) => Promise<unknown>;
   children: (form: { fields: ReactNode; submitting: boolean }) => ReactNode;
@@ -27,6 +29,7 @@ const OilChangeForm = ({
   initialValues,
   vehicleOptions,
   deliverymanOptions,
+  deliverymanByVehicle,
   nextChangeInterval,
   onSubmit,
   children,
@@ -38,7 +41,7 @@ const OilChangeForm = ({
       await onSubmit(toOilChangeInput(values));
     }}
   >
-    {({ values, isSubmitting }) => {
+    {({ values, isSubmitting, setFieldValue }) => {
       const nextChangeKm =
         nextChangeInterval === undefined
           ? null
@@ -57,6 +60,15 @@ const OilChangeForm = ({
                       label="Veículo *"
                       placeholder="Selecione o veículo"
                       options={vehicleOptions}
+                      onChange={(e) => {
+                        const deliverymanId = deliverymanForVehicle(
+                          deliverymanByVehicle,
+                          deliverymanOptions,
+                          e.target.value,
+                        );
+                        if (deliverymanId)
+                          void setFieldValue("deliverymanId", deliverymanId);
+                      }}
                     />
                   </Grid>
                   <Grid size={{ xs: 12, sm: 6 }}>

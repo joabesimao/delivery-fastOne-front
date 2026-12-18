@@ -16,6 +16,7 @@ interface FuelRefillFormDialogProps {
   refill: FuelRefill | null;
   vehicleOptions: SelectOption[];
   deliverymanOptions: SelectOption[];
+  deliverymanByVehicle?: Map<string, string>;
   onSubmit: (input: FuelRefillInput) => Promise<boolean>;
   onClose: () => void;
 }
@@ -26,6 +27,7 @@ const FuelRefillFormDialog = ({
   refill,
   vehicleOptions,
   deliverymanOptions,
+  deliverymanByVehicle,
   onSubmit,
   onClose,
 }: FuelRefillFormDialogProps) => (
@@ -42,6 +44,7 @@ const FuelRefillFormDialog = ({
       }
       vehicleOptions={vehicleOptions}
       deliverymanOptions={deliverymanOptions}
+      deliverymanByVehicle={deliverymanByVehicle}
       onSubmit={onSubmit}
     >
       {({ fields, submitting }) => (

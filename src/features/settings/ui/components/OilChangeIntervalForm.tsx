@@ -34,7 +34,7 @@ const OilChangeIntervalForm = ({
     <SettingRow
       icon={<BuildOutlinedIcon sx={{ color: COLORS.brand }} />}
       title="Intervalo de troca de óleo"
-      description="Km utilizado para calcular a próxima troca em todos os veículos."
+      description="Km utilizado para calcular a próxima troca. Vale apenas para trocas lançadas a partir de agora; as já lançadas mantêm o km calculado."
       action={({ titleId, descriptionId }) => (
         <Stack
           component="form"

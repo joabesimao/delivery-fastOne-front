@@ -24,6 +24,13 @@ describe("OilChangeIntervalForm", () => {
     expect(input.value).toBe("5000");
   });
 
+  it("explica que o intervalo vale apenas para novas trocas", () => {
+    renderForm();
+    expect(
+      screen.getByText(/Vale apenas para trocas lançadas a partir de agora/),
+    ).toBeTruthy();
+  });
+
   it("envia o valor digitado ao salvar", () => {
     const { onSave } = renderForm();
 

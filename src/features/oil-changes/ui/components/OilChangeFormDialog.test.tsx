@@ -21,13 +21,31 @@ const renderDialog = (current: OilChange | null) => {
       open
       busy={false}
       oilChange={current}
-      vehicleOptions={[{ value: "1", label: "ABC1D23 — CG 160" }]}
-      deliverymanOptions={[{ value: "2", label: "Ana Souza" }]}
+      vehicleOptions={[
+        { value: "1", label: "ABC1D23 — CG 160" },
+        { value: "2", label: "XYZ9K88 — Fiat Uno" },
+        { value: "3", label: "QWE1R23 — Honda CG" },
+      ]}
+      deliverymanOptions={[
+        { value: "2", label: "Ana Souza" },
+        { value: "5", label: "Bia Lima" },
+      ]}
+      deliverymanByVehicle={
+        new Map([
+          ["1", "2"],
+          ["2", "5"],
+        ])
+      }
       onSubmit={onSubmit}
       onClose={vi.fn()}
     />,
   );
   return onSubmit;
+};
+
+const chooseOption = (combobox: HTMLElement, option: string) => {
+  fireEvent.mouseDown(combobox);
+  fireEvent.click(screen.getByRole("option", { name: option }));
 };
 
 describe("OilChangeFormDialog", () => {
@@ -48,5 +66,21 @@ describe("OilChangeFormDialog", () => {
     ).toBeTruthy();
     expect(screen.getByText("Próxima troca: 13.000 km")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Salvar" })).toBeTruthy();
+  });
+
+  it("preenche o entregador do veículo, mantém quando não há e sobrescreve ao trocar", () => {
+    renderDialog(null);
+    const [vehicle, deliveryman] = screen.getAllByRole("combobox");
+    chooseOption(vehicle, "ABC1D23 — CG 160");
+    expect(deliveryman.textContent).toBe("Ana Souza");
+    chooseOption(vehicle, "QWE1R23 — Honda CG");
+    expect(deliveryman.textContent).toBe("Ana Souza");
+    chooseOption(vehicle, "XYZ9K88 — Fiat Uno");
+    expect(deliveryman.textContent).toBe("Bia Lima");
+  });
+
+  it("não troca o entregador ao abrir a edição", () => {
+    renderDialog(oilChange);
+    expect(screen.getAllByRole("combobox")[1].textContent).toBe("Ana Souza");
   });
 });

@@ -71,6 +71,13 @@ describe("currencyInputMask", () => {
     expect(currencyInputMask("123456789")).toBe("1.234.567,89");
   });
 
+  it("aceita número de casas decimais", () => {
+    expect(currencyInputMask("6199", 3)).toBe("6,199");
+    expect(currencyInputMask("5", 3)).toBe("0,005");
+    expect(currencyInputMask("1234567", 3)).toBe("1.234,567");
+    expect(currencyInputMask("5", 2)).toBe("0,05");
+  });
+
   it("remove zeros à esquerda", () => {
     expect(currencyInputMask("0000150")).toBe("1,50");
   });

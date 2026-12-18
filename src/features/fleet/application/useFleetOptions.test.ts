@@ -16,8 +16,8 @@ vi.mock("@/features/deliverymen", async (importOriginal) => ({
 }));
 
 const vehicles = [
-  { id: 1, plate: "ABC1D23", model: "Fiat Uno" },
-  { id: 2, plate: "XYZ9K88", model: "Honda CG" },
+  { id: 1, plate: "ABC1D23", model: "Fiat Uno", deliverymanId: 10 },
+  { id: 2, plate: "XYZ9K88", model: "Honda CG", deliverymanId: null },
 ];
 const deliverymen = [{ id: 10, name: "Ana", lastName: "Lima" }];
 
@@ -45,6 +45,14 @@ describe("useFleetOptions", () => {
     expect(result.current.deliverymanOptions).toEqual([
       { value: "10", label: "Ana Lima" },
     ]);
+  });
+
+  it("mapeia o veículo para o entregador vinculado", () => {
+    mockData(vehicles, deliverymen);
+    const { result } = renderHookWithQueryClient(() => useFleetOptions());
+    expect(result.current.deliverymanIdByVehicle).toEqual(
+      new Map([["1", "10"]]),
+    );
   });
 
   it("retorna listas vazias enquanto os dados não chegam", () => {
