@@ -2,13 +2,18 @@ import { InputAdornment, Typography } from "@mui/material";
 import { currencyInputMask } from "@/shared/lib/masks";
 import FormTextField, { type FormTextFieldProps } from "./FormTextField";
 
-type FormCurrencyFieldProps = Omit<FormTextFieldProps, "mask" | "slotProps">;
+type FormCurrencyFieldProps = Omit<FormTextFieldProps, "mask" | "slotProps"> & {
+  decimals?: number;
+};
 
-const FormCurrencyField = (props: FormCurrencyFieldProps) => (
+const FormCurrencyField = ({
+  decimals = 2,
+  ...props
+}: FormCurrencyFieldProps) => (
   <FormTextField
-    placeholder="0,00"
+    placeholder={`0,${"0".repeat(decimals)}`}
     {...props}
-    mask={currencyInputMask}
+    mask={(value) => currencyInputMask(value, decimals)}
     slotProps={{
       htmlInput: { inputMode: "numeric" },
       input: {

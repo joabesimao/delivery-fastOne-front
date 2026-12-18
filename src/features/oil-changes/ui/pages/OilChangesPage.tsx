@@ -107,6 +107,7 @@ const OilChangesPage = () => {
         oilChange={form.record}
         vehicleOptions={fleet.vehicleOptions}
         deliverymanOptions={fleet.deliverymanOptions}
+        deliverymanByVehicle={fleet.deliverymanIdByVehicle}
         onSubmit={handleSubmit}
         onClose={form.close}
       />

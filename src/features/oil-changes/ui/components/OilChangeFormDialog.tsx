@@ -17,6 +17,7 @@ interface OilChangeFormDialogProps {
   oilChange: OilChange | null;
   vehicleOptions: SelectOption[];
   deliverymanOptions: SelectOption[];
+  deliverymanByVehicle?: Map<string, string>;
   onSubmit: (input: OilChangeInput) => Promise<boolean>;
   onClose: () => void;
 }
@@ -27,6 +28,7 @@ const OilChangeFormDialog = ({
   oilChange,
   vehicleOptions,
   deliverymanOptions,
+  deliverymanByVehicle,
   onSubmit,
   onClose,
 }: OilChangeFormDialogProps) => (
@@ -43,6 +45,7 @@ const OilChangeFormDialog = ({
       }
       vehicleOptions={vehicleOptions}
       deliverymanOptions={deliverymanOptions}
+      deliverymanByVehicle={deliverymanByVehicle}
       nextChangeInterval={oilChange ? oilChangeInterval(oilChange) : undefined}
       onSubmit={onSubmit}
     >

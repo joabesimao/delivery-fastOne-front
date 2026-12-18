@@ -1,9 +1,12 @@
+import { deliverymanForVehicle } from "@/features/fleet";
 import type { ReactNode } from "react";
-import { Grid, InputAdornment, Typography } from "@mui/material";
+import { Grid } from "@mui/material";
 import { Form, Formik } from "formik";
+import { currencyInputMask } from "@/shared/lib/masks";
 import FormSelectField, {
   type SelectOption,
 } from "@/shared/ui/form/FormSelectField";
+import FormCurrencyField from "@/shared/ui/form/FormCurrencyField";
 import FormSection from "@/shared/ui/form/FormSection";
 import FormTextField from "@/shared/ui/form/FormTextField";
 import {
@@ -18,24 +21,16 @@ interface FuelRefillFormProps {
   initialValues: FuelRefillFormValues;
   vehicleOptions: SelectOption[];
   deliverymanOptions: SelectOption[];
+  deliverymanByVehicle?: Map<string, string>;
   onSubmit: (input: FuelRefillInput) => Promise<unknown>;
   children: (form: { fields: ReactNode; submitting: boolean }) => ReactNode;
 }
-
-const currencyAdornment = {
-  startAdornment: (
-    <InputAdornment position="start">
-      <Typography variant="body2" color="text.secondary">
-        R$
-      </Typography>
-    </InputAdornment>
-  ),
-};
 
 const FuelRefillForm = ({
   initialValues,
   vehicleOptions,
   deliverymanOptions,
+  deliverymanByVehicle,
   onSubmit,
   children,
 }: FuelRefillFormProps) => (
@@ -59,6 +54,15 @@ const FuelRefillForm = ({
                     label="Veículo *"
                     placeholder="Selecione o veículo"
                     options={vehicleOptions}
+                    onChange={(e) => {
+                      const deliverymanId = deliverymanForVehicle(
+                        deliverymanByVehicle,
+                        deliverymanOptions,
+                        e.target.value,
+                      );
+                      if (deliverymanId)
+                        void setFieldValue("deliverymanId", deliverymanId);
+                    }}
                   />
                 </Grid>
                 <Grid size={{ xs: 12, sm: 6 }}>
@@ -101,33 +105,25 @@ const FuelRefillForm = ({
                   />
                 </Grid>
                 <Grid size={{ xs: 12, sm: 4 }}>
-                  <FormTextField
+                  <FormCurrencyField
                     name="pricePerLiter"
                     label="Preço do litro *"
-                    placeholder="Ex.: 6.299"
-                    type="number"
-                    slotProps={{
-                      htmlInput: { min: 0, step: "0.001" },
-                      input: currencyAdornment,
-                    }}
+                    decimals={3}
                     onChange={(e) =>
                       void setFieldValue(
                         "totalValue",
-                        computeTotalValue(values.liters, e.target.value),
+                        computeTotalValue(
+                          values.liters,
+                          currencyInputMask(e.target.value, 3),
+                        ),
                       )
                     }
                   />
                 </Grid>
                 <Grid size={{ xs: 12, sm: 4 }}>
-                  <FormTextField
+                  <FormCurrencyField
                     name="totalValue"
                     label="Valor pago *"
-                    placeholder="0,00"
-                    type="number"
-                    slotProps={{
-                      htmlInput: { min: 0, step: "0.01" },
-                      input: currencyAdornment,
-                    }}
                     helperText="Calculado por litros × preço; pode ajustar."
                   />
                 </Grid>
