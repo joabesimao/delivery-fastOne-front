@@ -170,6 +170,8 @@ const ClientsPage = () => {
         open={edit.open}
         busy={updateClient.isPending}
         client={edit.record}
+        cities={cities}
+        neighborhoods={neighborhoods}
         onSubmit={handleUpdate}
         onClose={edit.close}
       />
