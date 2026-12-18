@@ -105,6 +105,10 @@ export const deliveriesRepository = {
     await httpClient.put(`/orderDelivery/${id}`, input);
   },
 
+  async cancel(id: number): Promise<void> {
+    await httpClient.put(`/orderDelivery/${id}`, { status: "canceled" });
+  },
+
   async ranking(query: RankingQuery): Promise<RankingPage> {
     const { data } = await httpClient.get<RankingDto>(
       "/orderDelivery/ranking/deliveryman",

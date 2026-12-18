@@ -1,4 +1,4 @@
-import type { Delivery } from "@/features/deliveries";
+import { isCanceledDelivery, type Delivery } from "@/features/deliveries";
 
 export interface DistributionItem {
   name: string;
@@ -20,10 +20,12 @@ const countBy = (
 };
 
 export const summarizeDistribution = (deliveries: Delivery[]) => {
-  const neighborhoods = countBy(deliveries, (d) => d.address?.neighborhood);
-  const cities = countBy(deliveries, (d) => d.address?.city);
-  const total = deliveries.length;
-  const finished = deliveries.filter((d) => d.status === "finished").length;
+  const counted = deliveries.filter((d) => !isCanceledDelivery(d));
+  const canceled = deliveries.length - counted.length;
+  const neighborhoods = countBy(counted, (d) => d.address?.neighborhood);
+  const cities = countBy(counted, (d) => d.address?.city);
+  const total = counted.length;
+  const finished = counted.filter((d) => d.status === "finished").length;
   return {
     neighborhoods,
     cities,
@@ -32,6 +34,7 @@ export const summarizeDistribution = (deliveries: Delivery[]) => {
     overall: [
       { name: "Finalizadas", value: finished },
       { name: "Pendentes", value: Math.max(total - finished, 0) },
+      ...(canceled > 0 ? [{ name: "Cancelados", value: canceled }] : []),
     ],
   };
 };

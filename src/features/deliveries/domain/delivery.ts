@@ -1,9 +1,10 @@
-export type DeliveryStatus = "actived" | "delivered" | "finished";
+export type DeliveryStatus = "actived" | "delivered" | "finished" | "canceled";
 
 export const DELIVERY_STATUS_LABEL: Record<DeliveryStatus, string> = {
   actived: "Aguardando aceite",
   delivered: "Em Trânsito",
   finished: "Entregue",
+  canceled: "Cancelado",
 };
 
 export const DELIVERY_STATUS_OPTIONS = (
@@ -47,6 +48,12 @@ export interface Delivery {
 
 export const isFinishedDelivery = (delivery: Delivery): boolean =>
   delivery.status === "finished";
+
+export const isCanceledDelivery = (delivery: Delivery): boolean =>
+  delivery.status === "canceled";
+
+export const isOpenDelivery = (delivery: Delivery): boolean =>
+  delivery.status === "actived" || delivery.status === "delivered";
 
 export const deliveryDeliverymanName = (
   deliveryman: Pick<DeliveryDeliveryman, "name" | "lastName">,

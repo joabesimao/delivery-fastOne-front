@@ -60,6 +60,23 @@ describe("summarizeDistribution", () => {
     ]);
   });
 
+  it("deixa cancelados fora de totais e listas e os soma em overall", () => {
+    const result = summarizeDistribution([
+      delivery("finished", "A", "X"),
+      delivery("canceled", "B", "Y"),
+      delivery("canceled", "B", "Y"),
+    ]);
+
+    expect(result.total).toBe(1);
+    expect(result.neighborhoods).toEqual([{ name: "A", value: 1 }]);
+    expect(result.cities).toEqual([{ name: "X", value: 1 }]);
+    expect(result.overall).toEqual([
+      { name: "Finalizadas", value: 1 },
+      { name: "Pendentes", value: 0 },
+      { name: "Cancelados", value: 2 },
+    ]);
+  });
+
   it("lida com lista vazia", () => {
     expect(summarizeDistribution([])).toEqual({
       neighborhoods: [],

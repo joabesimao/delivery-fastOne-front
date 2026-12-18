@@ -58,6 +58,20 @@ describe("summarizeDeliveries", () => {
     });
   });
 
+  it("pedidos cancelados ficam fora de total, receita e ticket médio", () => {
+    const result = summarizeDeliveries([
+      makeDelivery({ id: 1, status: "finished", amount: 30 }),
+      makeDelivery({ id: 2, status: "canceled", amount: 500 }),
+    ]);
+
+    expect(result).toEqual({
+      totalOrders: 1,
+      finishedCount: 1,
+      totalRevenue: 30,
+      averageTicket: 30,
+    });
+  });
+
   it("ticket médio é 0 sem entregas finalizadas", () => {
     expect(summarizeDeliveries([makeDelivery({ status: "actived" })])).toEqual({
       totalOrders: 1,
@@ -91,15 +105,14 @@ describe("topDeliverymenPerformance", () => {
     ]);
   });
 
-  it("entregas sem entregador viram itens separados 'Sem entregador'", () => {
+  it("pedidos sem entregador e cancelados não geram card", () => {
     const result = topDeliverymenPerformance([
       makeDelivery({ id: 1 }),
       makeDelivery({ id: 2 }),
+      withDeliveryman(1, "Ana", { id: 3, status: "canceled" }),
     ]);
 
-    expect(result.map((r) => r.key).sort()).toEqual(["order-1", "order-2"]);
-    expect(result.every((r) => r.name === "Sem entregador")).toBe(true);
-    expect(result.every((r) => r.phone === "-")).toBe(true);
+    expect(result).toEqual([]);
   });
 
   it("ordena por total, depois receita, depois nome, e limita a 3", () => {
@@ -135,6 +148,16 @@ describe("countByNeighborhood", () => {
     ]);
   });
 
+  it("ignora pedidos cancelados", () => {
+    const canceled = makeDelivery({
+      status: "canceled",
+      address: { ...makeDelivery().address, neighborhood: "Centro" },
+    });
+    expect(countByNeighborhood([at("Centro"), canceled])).toEqual([
+      { name: "Centro", value: 1 },
+    ]);
+  });
+
   it("limita a 7 bairros", () => {
     const names = ["A", "B", "C", "D", "E", "F", "G", "H", "I"];
     expect(countByNeighborhood(names.map(at))).toHaveLength(7);
@@ -142,17 +165,19 @@ describe("countByNeighborhood", () => {
 });
 
 describe("countByStatus", () => {
-  it("retorna os três status em ordem fixa, inclusive zerados", () => {
+  it("retorna os status em ordem fixa, inclusive zerados e cancelados", () => {
     expect(
       countByStatus([
         makeDelivery({ status: "finished" }),
         makeDelivery({ status: "finished" }),
         makeDelivery({ status: "actived" }),
+        makeDelivery({ status: "canceled" }),
       ]),
     ).toEqual([
       { status: "actived", value: 1 },
       { status: "delivered", value: 0 },
       { status: "finished", value: 2 },
+      { status: "canceled", value: 1 },
     ]);
   });
 });

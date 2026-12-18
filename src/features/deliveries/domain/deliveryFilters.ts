@@ -1,13 +1,17 @@
 import {
+  DELIVERY_STATUS_OPTIONS,
   deliveryDeliverymanName,
+  isCanceledDelivery,
   isFinishedDelivery,
+  isOpenDelivery,
   type Delivery,
   type DeliveryStatus,
 } from "./delivery";
 
 export const ALL = "all";
 
-export type DeliveryProgressFilter = typeof ALL | "active" | "finished";
+export type DeliveryProgressFilter =
+  typeof ALL | "active" | "finished" | "canceled";
 
 export interface DeliveryListFilters {
   search: string;
@@ -17,9 +21,16 @@ export interface DeliveryListFilters {
   neighborhood: string;
 }
 
+export type FinishableStatus = Exclude<DeliveryStatus, "canceled">;
+
+export const FINISHABLE_STATUS_OPTIONS = DELIVERY_STATUS_OPTIONS.filter(
+  (option): option is { value: FinishableStatus; label: string } =>
+    option.value !== "canceled",
+);
+
 export interface FinishableDeliveryFilters {
   search: string;
-  status: typeof ALL | DeliveryStatus;
+  status: typeof ALL | FinishableStatus;
   deliverymanId: string;
 }
 
@@ -35,6 +46,16 @@ const matchesDeliveryman = (delivery: Delivery, deliverymanId: string) =>
   deliverymanId === ALL ||
   String(delivery.deliveryman?.id ?? "") === deliverymanId;
 
+const matchesProgress = (
+  delivery: Delivery,
+  progress: DeliveryProgressFilter,
+) => {
+  if (progress === ALL) return true;
+  if (progress === "active") return isOpenDelivery(delivery);
+  if (progress === "finished") return isFinishedDelivery(delivery);
+  return isCanceledDelivery(delivery);
+};
+
 const sortedUnique = (values: string[]) =>
   Array.from(new Set(values.filter(Boolean))).sort((a, b) =>
     a.localeCompare(b),
@@ -47,9 +68,6 @@ export const filterDeliveries = (
   const term = filters.search.trim().toLowerCase();
 
   return deliveries.filter((delivery) => {
-    const matchesProgress =
-      filters.progress === ALL ||
-      (filters.progress === "active") !== isFinishedDelivery(delivery);
     const matchesCity =
       filters.city === ALL || delivery.address.city === filters.city;
     const matchesNeighborhood =
@@ -62,7 +80,7 @@ export const filterDeliveries = (
       String(delivery.id).includes(term);
 
     return (
-      matchesProgress &&
+      matchesProgress(delivery, filters.progress) &&
       matchesDeliveryman(delivery, filters.deliverymanId) &&
       matchesCity &&
       matchesNeighborhood &&
@@ -78,6 +96,7 @@ export const filterFinishableDeliveries = (
   const term = filters.search.trim().toLowerCase();
 
   return deliveries.filter((delivery) => {
+    if (isCanceledDelivery(delivery)) return false;
     const deliverymanName = `${delivery.deliveryman?.name ?? ""} ${delivery.deliveryman?.lastName ?? ""}`;
     const matchesSearch =
       !term ||
@@ -98,7 +117,7 @@ export const filterFinishableDeliveries = (
 };
 
 export const countActiveDeliveries = (deliveries: Delivery[]): number =>
-  deliveries.filter((delivery) => !isFinishedDelivery(delivery)).length;
+  deliveries.filter((delivery) => isOpenDelivery(delivery)).length;
 
 export const deliverymenOfDeliveries = (
   deliveries: Delivery[],
