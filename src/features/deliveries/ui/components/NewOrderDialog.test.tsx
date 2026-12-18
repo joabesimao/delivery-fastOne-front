@@ -12,10 +12,16 @@ import { OPEN_CREATE_STATE } from "@/shared/lib/hooks/useOpenCreateOnArrival";
 import type { PreloadedDeliveryClient } from "../../domain/deliveryOrder";
 import NewOrderDialog from "./NewOrderDialog";
 
-const { createOrderMock } = vi.hoisted(() => ({ createOrderMock: vi.fn() }));
+const { createOrderMock, hookOptions } = vi.hoisted(() => ({
+  createOrderMock: vi.fn(),
+  hookOptions: { onPrintError: () => {} },
+}));
 
 vi.mock("../../application/useCreateDeliveryOrder", () => ({
-  useCreateDeliveryOrder: () => createOrderMock,
+  useCreateDeliveryOrder: (options: { onPrintError: () => void }) => {
+    hookOptions.onPrintError = options.onPrintError;
+    return createOrderMock;
+  },
 }));
 
 vi.mock("@/features/clients", async (importOriginal) => ({
@@ -46,10 +52,13 @@ vi.mock("@/features/deliverymen", async (importOriginal) => ({
   }),
 }));
 
-vi.mock("@/shared/ui/feedback/useToast", () => {
-  const toast = { success: vi.fn(), error: vi.fn(), show: vi.fn() };
-  return { useToast: () => toast };
-});
+const { toast } = vi.hoisted(() => ({
+  toast: { success: vi.fn(), error: vi.fn(), show: vi.fn() },
+}));
+
+vi.mock("@/shared/ui/feedback/useToast", () => ({ useToast: () => toast }));
+
+const onCloseMock = vi.fn();
 
 const renderDialog = (
   preloadedClient: PreloadedDeliveryClient | null = null,
@@ -62,7 +71,7 @@ const renderDialog = (
           <NewOrderDialog
             open
             preloadedClient={preloadedClient}
-            onClose={vi.fn()}
+            onClose={onCloseMock}
           />
         ),
       },
@@ -98,6 +107,8 @@ const submit = () =>
 describe("NewOrderDialog", () => {
   beforeEach(() => {
     createOrderMock.mockReset();
+    onCloseMock.mockReset();
+    toast.show.mockReset();
   });
 
   it("mostra as seções e valida os campos obrigatórios", async () => {
@@ -112,11 +123,10 @@ describe("NewOrderDialog", () => {
     expect(createOrderMock).not.toHaveBeenCalled();
   });
 
-  it("cria o pedido e continua aberto com o formulário limpo", async () => {
+  it("cria o pedido e fecha a janela", async () => {
     createOrderMock.mockResolvedValue(undefined);
     renderDialog();
     fillOrder();
-    expect(within(dialog()).getByText("Casa azul")).toBeTruthy();
     submit();
     await waitFor(() =>
       expect(createOrderMock).toHaveBeenCalledWith(
@@ -124,16 +134,10 @@ describe("NewOrderDialog", () => {
         expect.objectContaining({ registerId: 9, name: "Dora" }),
       ),
     );
-    await waitFor(() =>
-      expect(
-        (within(dialog()).getByPlaceholderText("Ex: 5") as HTMLInputElement)
-          .value,
-      ).toBe(""),
-    );
-    expect(within(dialog()).queryByText("Casa azul")).toBeNull();
+    await waitFor(() => expect(onCloseMock).toHaveBeenCalledTimes(1));
   });
 
-  it("mantém os dados quando a criação falha", async () => {
+  it("mantém aberta e com os dados quando a criação falha", async () => {
     createOrderMock.mockImplementation(async () => {
       throw new Error("falhou");
     });
@@ -146,10 +150,25 @@ describe("NewOrderDialog", () => {
         within(dialog()).getByRole("button", { name: "Criar e despachar" }),
       ).toHaveProperty("disabled", false),
     );
+    expect(onCloseMock).not.toHaveBeenCalled();
     expect(
       (within(dialog()).getByPlaceholderText("Ex: 5") as HTMLInputElement)
         .value,
     ).toBe("4");
+  });
+
+  it("fecha e avisa quando a impressão da folha falha", async () => {
+    createOrderMock.mockImplementation(async () => {
+      hookOptions.onPrintError();
+    });
+    renderDialog();
+    fillOrder();
+    submit();
+    await waitFor(() => expect(onCloseMock).toHaveBeenCalledTimes(1));
+    expect(toast.show).toHaveBeenCalledWith(
+      "Pedido criado, mas não foi possível gerar a folha de entrega.",
+      "warning",
+    );
   });
 
   it("usa o cliente vindo do cadastro sem mostrar a busca", () => {

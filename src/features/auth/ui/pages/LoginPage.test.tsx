@@ -1,22 +1,30 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { HOME_ROUTE } from "@/shared/config/routes";
 import LoginPage from "./LoginPage";
 
 const loginState = vi.hoisted(() => ({
   login: vi.fn(),
   loading: false,
   error: "",
+  onAuthenticated: undefined as (() => void) | undefined,
 }));
 
 vi.mock("../../application/useLogin", () => ({
-  useLogin: () => loginState,
+  useLogin: (onAuthenticated: () => void) => {
+    loginState.onAuthenticated = onAuthenticated;
+    return loginState;
+  },
 }));
 
 const renderPage = () =>
   render(
-    <MemoryRouter>
-      <LoginPage />
+    <MemoryRouter initialEntries={["/login"]}>
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path={HOME_ROUTE} element={<p>Visão Geral</p>} />
+      </Routes>
     </MemoryRouter>,
   );
 
@@ -35,6 +43,13 @@ describe("LoginPage", () => {
     expect(screen.getByText("Pedidos em tempo real")).toBeTruthy();
     expect(screen.getByText("Acesso seguro e protegido")).toBeTruthy();
     expect(screen.queryByText(/recuperar senha/i)).toBeNull();
+  });
+
+  it("leva para a Visão Geral após autenticar", () => {
+    renderPage();
+    act(() => loginState.onAuthenticated?.());
+    expect(HOME_ROUTE).toBe("/dashboard");
+    expect(screen.getByText("Visão Geral")).toBeTruthy();
   });
 
   it("envia as credenciais digitadas", () => {

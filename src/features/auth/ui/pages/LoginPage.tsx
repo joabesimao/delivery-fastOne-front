@@ -10,7 +10,7 @@ import {
 import DarkModeOutlinedIcon from "@mui/icons-material/DarkModeOutlined";
 import LightModeOutlinedIcon from "@mui/icons-material/LightModeOutlined";
 import ShieldOutlinedIcon from "@mui/icons-material/ShieldOutlined";
-import { ROUTES } from "@/shared/config/routes";
+import { HOME_ROUTE } from "@/shared/config/routes";
 import { COLORS } from "@/shared/theme/colors";
 import useThemeMode from "@/shared/theme/useThemeMode";
 import { useLogin } from "../../application/useLogin";
@@ -24,7 +24,7 @@ const LoginPage = () => {
   const { mode, toggleMode } = useThemeMode();
   const isDark = mode === "dark";
   const { login, loading, error } = useLogin(() =>
-    navigate(ROUTES.dashboardReports, { replace: true }),
+    navigate(HOME_ROUTE, { replace: true }),
   );
 
   return (

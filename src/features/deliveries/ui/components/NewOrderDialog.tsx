@@ -75,10 +75,15 @@ const NewOrderDialog = ({
   ) => {
     setBusy(true);
     try {
-      return await runWithFeedback(() => createOrder(values, client), {
-        success: "Pedido criado com sucesso!",
-        error: "Erro ao criar pedido. Tente novamente.",
-      });
+      const succeeded = await runWithFeedback(
+        () => createOrder(values, client),
+        {
+          success: "Pedido criado com sucesso!",
+          error: "Erro ao criar pedido. Tente novamente.",
+        },
+      );
+      if (succeeded) onClose();
+      return succeeded;
     } finally {
       setBusy(false);
     }
