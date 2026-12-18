@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   emptyClientRegistrationForm,
+  neighborhoodNamesOfCity,
   neighborhoodsOfCity,
   toClientRegistrationInput,
   validateClientRegistrationForm,
+  withCurrentOption,
   type ClientRegistrationFormValues,
 } from "./clientRegistration";
 
@@ -181,5 +183,44 @@ describe("neighborhoodsOfCity", () => {
     expect(neighborhoodsOfCity(cities, neighborhoods, "Paulista")).toEqual(
       neighborhoods,
     );
+  });
+});
+
+describe("neighborhoodNamesOfCity", () => {
+  const cities = [
+    { id: 1, name: "Recife" },
+    { id: 2, name: "Olinda" },
+  ];
+  const neighborhoods = [
+    { id: 1, name: "Boa Viagem", cityId: 1, cityName: "Recife" },
+    { id: 2, name: "Carmo", cityId: 2, cityName: "Olinda" },
+  ];
+
+  it("retorna os nomes dos bairros da cidade", () => {
+    expect(neighborhoodNamesOfCity(cities, neighborhoods, "Olinda")).toEqual([
+      "Carmo",
+    ]);
+  });
+
+  it("retorna vazio para cidade inexistente ou vazia", () => {
+    expect(neighborhoodNamesOfCity(cities, neighborhoods, "")).toEqual([]);
+    expect(neighborhoodNamesOfCity(cities, neighborhoods, "Paulista")).toEqual(
+      [],
+    );
+  });
+});
+
+describe("withCurrentOption", () => {
+  it("mantém a lista quando o valor atual já existe ou está vazio", () => {
+    const options = [{ value: "A", label: "A" }];
+    expect(withCurrentOption(["A"], "A")).toEqual(options);
+    expect(withCurrentOption(["A"], "")).toEqual(options);
+  });
+
+  it("acrescenta o valor legado ausente da lista", () => {
+    expect(withCurrentOption(["A"], "Legado")).toEqual([
+      { value: "A", label: "A" },
+      { value: "Legado", label: "Legado" },
+    ]);
   });
 });

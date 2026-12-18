@@ -1,5 +1,6 @@
 import type { City } from "@/features/cities";
 import type { Neighborhood } from "@/features/neighborhoods";
+import type { SelectOption } from "@/shared/ui/form/FormSelectField";
 import {
   isValidCPF,
   isValidPhone,
@@ -113,3 +114,22 @@ export const neighborhoodsOfCity = (
     ? neighborhoods.filter((n) => n.cityId === city.id)
     : neighborhoods;
 };
+
+export const neighborhoodNamesOfCity = (
+  cities: City[],
+  neighborhoods: Neighborhood[],
+  cityName: string,
+): string[] => {
+  const city = cities.find((c) => c.name === cityName);
+  return city
+    ? neighborhoods.filter((n) => n.cityId === city.id).map((n) => n.name)
+    : [];
+};
+
+export const withCurrentOption = (
+  names: string[],
+  current: string,
+): SelectOption[] =>
+  (current && !names.includes(current) ? [...names, current] : names).map(
+    (name) => ({ value: name, label: name }),
+  );
