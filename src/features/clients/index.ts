@@ -1,0 +1,6 @@
+export type { RegisteredClient } from "./domain/clientRegistration";
+export type {
+  ClientRegister,
+  ClientRegisterAddress,
+} from "./domain/clientRegister";
+export { clientKeys, useClientRegisters } from "./application/clientQueries";

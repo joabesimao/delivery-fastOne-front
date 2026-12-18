@@ -1,0 +1,150 @@
+import { formatDateOnly, shiftDateOnly } from "@/shared/lib/date/dateOnly";
+import {
+  businessDayKey,
+  formatDayTime,
+  formatTime,
+} from "@/shared/lib/date/formatDate";
+import type {
+  RealtimeChatMessage,
+  RealtimeSessionReady,
+} from "@/shared/realtime/realtimeSocket";
+
+export type ChatMessage = RealtimeChatMessage;
+export type ChatSession = RealtimeSessionReady;
+
+export interface ChatTypingEvent {
+  accountId: number;
+  name: string;
+  isTyping: boolean;
+}
+
+export interface ChatAttachment {
+  base64: string;
+  mimeType: string;
+  name: string;
+}
+
+export interface ChatSendPayload {
+  text: string;
+  imageBase64: string | null;
+  imageMimeType: string | null;
+  unitStoreId?: number;
+}
+
+export interface ChatAck {
+  ok?: boolean;
+  error?: string;
+}
+
+export type UnreadByStore = Record<number, number>;
+
+export const toChatImageSrc = (
+  base64: string | null,
+  mimeType: string | null,
+): string | null =>
+  base64 ? `data:${mimeType || "image/jpeg"};base64,${base64}` : null;
+
+export const formatMessageTime = (isoDate: string, now = new Date()): string =>
+  businessDayKey(isoDate) === businessDayKey(now)
+    ? formatTime(isoDate)
+    : formatDayTime(isoDate);
+
+export const formatMessageDayTime = (isoDate: string): string =>
+  formatDayTime(isoDate);
+
+export const groupMessagesByDate = (
+  messages: ChatMessage[],
+): { date: string; messages: ChatMessage[] }[] => {
+  const grouped = new Map<string, ChatMessage[]>();
+  messages.forEach((message) => {
+    const key = businessDayKey(message.createdAt);
+    grouped.set(key, [...(grouped.get(key) ?? []), message]);
+  });
+  return Array.from(grouped, ([date, items]) => ({ date, messages: items }));
+};
+
+export const formatDateHeader = (dateKey: string, now = new Date()): string => {
+  const today = businessDayKey(now);
+  if (dateKey === today) return "Hoje";
+  if (dateKey === shiftDateOnly(today, -1)) return "Ontem";
+  return formatDateOnly(dateKey);
+};
+
+export const applyTypingEvent = (
+  typing: Map<number, string>,
+  { accountId, name, isTyping }: ChatTypingEvent,
+): Map<number, string> => {
+  const next = new Map(typing);
+  if (isTyping) next.set(accountId, name);
+  else next.delete(accountId);
+  return next;
+};
+
+export const typingLabelOf = (typing: Map<number, string>): string | null => {
+  const names = Array.from(typing.values());
+  if (names.length === 0) return null;
+  return names.length === 1 ? names[0] : `${names[0]} e outros`;
+};
+
+export const canSendMessage = (
+  text: string,
+  attachment: ChatAttachment | null,
+): boolean => text.trim().length > 0 || Boolean(attachment);
+
+export const toSendPayload = (
+  text: string,
+  attachment: ChatAttachment | null,
+  selectedUnitId: string,
+): ChatSendPayload => ({
+  text,
+  imageBase64: attachment?.base64 ?? null,
+  imageMimeType: attachment?.mimeType ?? null,
+  unitStoreId: selectedUnitId ? Number(selectedUnitId) : undefined,
+});
+
+export const messagesOfStore = (
+  messages: ChatMessage[],
+  unitId: string,
+): ChatMessage[] =>
+  unitId
+    ? messages.filter((message) => message.unitStoreId === Number(unitId))
+    : messages;
+
+export const defaultUnitIdOf = (session: ChatSession): string =>
+  session.account.unitStoreId ? String(session.account.unitStoreId) : "";
+
+export const countsAsUnread = (
+  message: ChatMessage,
+  {
+    myId,
+    open,
+    selectedUnitId,
+  }: { myId?: number; open: boolean; selectedUnitId: string },
+): boolean => {
+  if (message.sender.id === myId) return false;
+  const viewingStore =
+    Boolean(selectedUnitId) && Number(selectedUnitId) === message.unitStoreId;
+  return !(open && viewingStore);
+};
+
+export const incrementUnread = (
+  unread: UnreadByStore,
+  storeId: number,
+): UnreadByStore => ({
+  ...unread,
+  [storeId]: (unread[storeId] ?? 0) + 1,
+});
+
+export const clearUnread = (
+  unread: UnreadByStore,
+  unitId: string,
+): UnreadByStore => {
+  const id = Number(unitId || 0);
+  return id && unread[id] ? { ...unread, [id]: 0 } : unread;
+};
+
+export const totalUnread = (unread: UnreadByStore): number =>
+  Object.values(unread).reduce((sum, value) => sum + value, 0);
+
+export const searchResultsLabel = (count: number, query: string): string =>
+  `${count} resultado${count !== 1 ? "s" : ""} para "${query}"`;

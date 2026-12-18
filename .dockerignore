@@ -1,0 +1,8 @@
+.git
+node_modules
+dist
+coverage
+*.pdf
+.env
+.env.*
+!.env.example
