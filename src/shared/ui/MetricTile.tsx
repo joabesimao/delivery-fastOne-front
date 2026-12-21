@@ -37,7 +37,6 @@ const MetricTile = ({
         p: 2,
         bgcolor: colors.cardBg,
         border: `1px solid ${colors.border}`,
-        boxShadow: "none",
       }}
     >
       <Stack direction="row" alignItems="center" justifyContent="space-between">

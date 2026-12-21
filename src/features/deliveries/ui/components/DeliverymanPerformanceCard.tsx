@@ -26,7 +26,6 @@ const PerformanceShell = ({ children }: { children: ReactNode }) => {
         p: 2,
         bgcolor: colors.cardBg,
         border: `1px solid ${colors.border}`,
-        boxShadow: "none",
       }}
     >
       <Stack spacing={1.5}>{children}</Stack>

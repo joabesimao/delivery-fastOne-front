@@ -10,7 +10,7 @@ const THEME_MODE_KEY = "themeMode";
 
 const ThemeModeProvider = ({ children }: { children: ReactNode }) => {
   const [mode, setMode] = useState<ThemeMode>(() =>
-    storage.get(THEME_MODE_KEY) === "dark" ? "dark" : "light",
+    storage.get(THEME_MODE_KEY) === "light" ? "light" : "dark",
   );
 
   useEffect(() => {

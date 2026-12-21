@@ -8,7 +8,7 @@ export interface ThemeModeContextValue {
 }
 
 export const ThemeModeContext = createContext<ThemeModeContextValue>({
-  mode: "light",
+  mode: "dark",
   toggleMode: () => {},
 });
 

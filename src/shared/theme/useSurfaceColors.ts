@@ -2,13 +2,13 @@ import { useTheme } from "@mui/material";
 
 const LIGHT = {
   cardBg: "#ffffff",
-  border: "#e5e7eb",
+  border: "#d9dee7",
   label: "#3f4254",
   textPrimary: "#111827",
   textSecondary: "#666670",
   textBody: "#374151",
   inputBg: "#ffffff",
-  rowHover: "#f5f7fb",
+  rowHover: "#f1f4f9",
   actionBg: "#efefef",
   actionHoverBg: "#e4e4e7",
   actionIcon: "#71717a",
@@ -18,15 +18,15 @@ const LIGHT = {
 };
 
 const DARK: typeof LIGHT = {
-  cardBg: "#111827",
-  border: "rgba(255,255,255,0.08)",
+  cardBg: "#131c2e",
+  border: "rgba(148,163,184,0.16)",
   label: "#d1d5db",
   textPrimary: "#f1f5f9",
   textSecondary: "#9ca3af",
   textBody: "#d1d5db",
-  inputBg: "#1f2937",
-  rowHover: "#1a2335",
-  actionBg: "#1f2937",
+  inputBg: "#0f1726",
+  rowHover: "#1a2438",
+  actionBg: "#1e293b",
   actionHoverBg: "#374151",
   actionIcon: "#9ca3af",
   cancelBg: "#1f2937",
