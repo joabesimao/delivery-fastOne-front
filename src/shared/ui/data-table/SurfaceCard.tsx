@@ -22,6 +22,7 @@ const SurfaceCard = ({
       elevation={0}
       sx={{
         bgcolor: colors.cardBg,
+        border: `1px solid ${colors.border}`,
         overflow: "hidden",
         height: "100%",
         display: "flex",
