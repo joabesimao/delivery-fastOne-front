@@ -21,6 +21,7 @@ describe("deliverymenRepository", () => {
           phone: "11999998888",
           cpf: "52998224725",
           numberQualification: "123",
+          accountId: 4,
         },
       ],
     });
@@ -33,6 +34,7 @@ describe("deliverymenRepository", () => {
         phone: "11999998888",
         cpf: "52998224725",
         numberQualification: "123",
+        accountId: 4,
       },
     ]);
     expect(httpClient.get).toHaveBeenCalledWith("/deliveryman", {
@@ -65,6 +67,7 @@ describe("deliverymenRepository", () => {
         phone: "",
         cpf: null,
         numberQualification: "",
+        accountId: null,
       },
       {
         id: 2,
@@ -73,6 +76,7 @@ describe("deliverymenRepository", () => {
         phone: "",
         cpf: null,
         numberQualification: "",
+        accountId: null,
       },
     ]);
   });
@@ -83,6 +87,7 @@ describe("deliverymenRepository", () => {
       lastName: "B",
       phone: "11999998888",
       numberQualification: "1",
+      accountId: null,
     };
 
     await deliverymenRepository.create(input);

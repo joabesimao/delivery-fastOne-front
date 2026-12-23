@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { Deliveryman } from "../../domain/deliveryman";
 import DeliverymanFormDialog from "./DeliverymanFormDialog";
@@ -10,14 +16,23 @@ const deliveryman: Deliveryman = {
   phone: "85999998888",
   cpf: null,
   numberQualification: "12345678901",
+  accountId: null,
 };
+
+const accountOptions = [
+  { value: "", label: "Sem conta vinculada" },
+  { value: "21", label: "João Lima (joao@fastone.com)" },
+];
 
 const noDocuments = {
   cpfs: new Set<string>(),
   qualifications: new Set<string>(),
 };
 
-const renderDialog = (current: Deliveryman | null) => {
+const renderDialog = (
+  current: Deliveryman | null,
+  accountsStatus?: "loading" | "error" | "ready",
+) => {
   const onSubmit = vi.fn().mockResolvedValue(true);
   render(
     <DeliverymanFormDialog
@@ -25,6 +40,8 @@ const renderDialog = (current: Deliveryman | null) => {
       busy={false}
       deliveryman={current}
       registeredDocuments={noDocuments}
+      accountOptions={accountOptions}
+      accountsStatus={accountsStatus}
       onSubmit={onSubmit}
       onClose={vi.fn()}
     />,
@@ -66,6 +83,7 @@ describe("DeliverymanFormDialog", () => {
         phone: "85988887777",
         cpf: "52998224725",
         numberQualification: "98765432100",
+        accountId: null,
       }),
     );
   });
@@ -84,7 +102,38 @@ describe("DeliverymanFormDialog", () => {
         phone: "85999998888",
         cpf: undefined,
         numberQualification: "12345678901",
+        accountId: null,
       }),
+    );
+  });
+
+  it("mostra 'Sem conta vinculada' quando não há conta", () => {
+    renderDialog(deliveryman);
+    expect(screen.getByRole("combobox").textContent).toBe(
+      "Sem conta vinculada",
+    );
+  });
+
+  it("avisa quando as contas não puderam ser carregadas", () => {
+    renderDialog(deliveryman, "error");
+    expect(
+      screen.getByText(/Não foi possível carregar as contas de entregador/),
+    ).toBeTruthy();
+  });
+
+  it("vincula a conta de acesso escolhida", async () => {
+    const onSubmit = renderDialog(deliveryman);
+    fireEvent.mouseDown(screen.getByRole("combobox"));
+    fireEvent.click(
+      within(screen.getByRole("listbox")).getByRole("option", {
+        name: "João Lima (joao@fastone.com)",
+      }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    await waitFor(() =>
+      expect(onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({ accountId: 21 }),
+      ),
     );
   });
 });

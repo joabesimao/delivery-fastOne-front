@@ -8,6 +8,7 @@ interface DeliverymanDto {
   phone?: string | null;
   cpf?: string | null;
   numberQualification?: string | null;
+  accountId?: number | null;
 }
 
 const toDeliveryman = (dto: DeliverymanDto): Deliveryman => ({
@@ -17,6 +18,7 @@ const toDeliveryman = (dto: DeliverymanDto): Deliveryman => ({
   phone: dto.phone ?? "",
   cpf: dto.cpf || null,
   numberQualification: dto.numberQualification ?? "",
+  accountId: dto.accountId ?? null,
 });
 
 export const deliverymenRepository = createCrudRepository<

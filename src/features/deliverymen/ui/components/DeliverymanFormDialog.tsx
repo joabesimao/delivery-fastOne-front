@@ -5,6 +5,8 @@ import {
   emptyDeliverymanForm,
   toDeliverymanFormValues,
   type Deliveryman,
+  type DeliverymanAccountOption,
+  type DeliverymanAccountsStatus,
   type DeliverymanInput,
   type RegisteredDocuments,
 } from "../../domain/deliveryman";
@@ -15,6 +17,8 @@ interface DeliverymanFormDialogProps {
   busy: boolean;
   deliveryman: Deliveryman | null;
   registeredDocuments: RegisteredDocuments;
+  accountOptions: DeliverymanAccountOption[];
+  accountsStatus?: DeliverymanAccountsStatus;
   onSubmit: (input: DeliverymanInput) => Promise<boolean>;
   onClose: () => void;
 }
@@ -24,6 +28,8 @@ const DeliverymanFormDialog = ({
   busy,
   deliveryman,
   registeredDocuments,
+  accountOptions,
+  accountsStatus,
   onSubmit,
   onClose,
 }: DeliverymanFormDialogProps) => (
@@ -41,6 +47,8 @@ const DeliverymanFormDialog = ({
           : emptyDeliverymanForm
       }
       registeredDocuments={registeredDocuments}
+      accountOptions={accountOptions}
+      accountsStatus={accountsStatus}
       requireCpf={!deliveryman}
       onSubmit={onSubmit}
     >
