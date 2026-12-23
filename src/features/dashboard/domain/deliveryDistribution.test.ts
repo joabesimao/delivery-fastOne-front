@@ -56,7 +56,7 @@ describe("summarizeDistribution", () => {
     expect(result.finished).toBe(2);
     expect(result.overall).toEqual([
       { name: "Finalizadas", value: 2 },
-      { name: "Pendentes", value: 2 },
+      { name: "Em aberto", value: 2 },
     ]);
   });
 
@@ -72,7 +72,7 @@ describe("summarizeDistribution", () => {
     expect(result.cities).toEqual([{ name: "X", value: 1 }]);
     expect(result.overall).toEqual([
       { name: "Finalizadas", value: 1 },
-      { name: "Pendentes", value: 0 },
+      { name: "Em aberto", value: 0 },
       { name: "Cancelados", value: 2 },
     ]);
   });
@@ -85,7 +85,7 @@ describe("summarizeDistribution", () => {
       finished: 0,
       overall: [
         { name: "Finalizadas", value: 0 },
-        { name: "Pendentes", value: 0 },
+        { name: "Em aberto", value: 0 },
       ],
     });
   });

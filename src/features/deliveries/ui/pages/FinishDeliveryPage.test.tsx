@@ -122,7 +122,7 @@ describe("FinishDeliveryPage", () => {
       name: "Finalizar entrega #1",
     });
     expect(within(dialog).getByText("Rua A, 10")).toBeTruthy();
-    expect(within(dialog).getByText("Aguardando aceite")).toBeTruthy();
+    expect(within(dialog).getByText("Pendente")).toBeTruthy();
   });
 
   it("não abre o modal para pedido já entregue", () => {
