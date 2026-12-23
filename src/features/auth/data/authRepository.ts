@@ -9,4 +9,8 @@ export const authRepository = {
     });
     return data ?? {};
   },
+
+  async logout(): Promise<void> {
+    await httpClient.post("/logout");
+  },
 };

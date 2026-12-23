@@ -14,6 +14,7 @@ export interface Deliveryman {
   phone: string;
   cpf: string | null;
   numberQualification: string;
+  accountId: number | null;
 }
 
 export type DeliverymanSummary = Pick<Deliveryman, "id" | "name" | "lastName">;
@@ -24,6 +25,7 @@ export interface DeliverymanInput {
   phone: string;
   cpf?: string;
   numberQualification: string;
+  accountId: number | null;
 }
 
 export interface DeliverymanFormValues {
@@ -32,7 +34,27 @@ export interface DeliverymanFormValues {
   phone: string;
   cpf: string;
   numberQualification: string;
+  accountId: string;
 }
+
+export interface DeliverymanAccount {
+  id: number;
+  name: string;
+  email: string;
+  active: boolean;
+}
+
+export interface DeliverymanAccountOption {
+  value: string;
+  label: string;
+}
+
+export type DeliverymanAccountsStatus = "loading" | "error" | "ready";
+
+export const NO_ACCOUNT_OPTION: DeliverymanAccountOption = {
+  value: "",
+  label: "Sem conta vinculada",
+};
 
 export type DeliverymanFormErrors = Partial<
   Record<keyof DeliverymanFormValues, string>
@@ -52,6 +74,7 @@ export const emptyDeliverymanForm: DeliverymanFormValues = {
   phone: "",
   cpf: "",
   numberQualification: "",
+  accountId: NO_ACCOUNT_OPTION.value,
 };
 
 export const toDeliverymanFormValues = (
@@ -62,7 +85,42 @@ export const toDeliverymanFormValues = (
   phone: phoneMask(deliveryman.phone),
   cpf: deliveryman.cpf ? cpfMask(deliveryman.cpf) : "",
   numberQualification: deliveryman.numberQualification,
+  accountId:
+    deliveryman.accountId === null
+      ? NO_ACCOUNT_OPTION.value
+      : String(deliveryman.accountId),
 });
+
+const accountLabel = (account: DeliverymanAccount): string =>
+  `${account.name} (${account.email})${account.active ? "" : " · inativa"}`;
+
+export const buildAccountOptions = (
+  accounts: DeliverymanAccount[],
+  deliverymen: Deliveryman[],
+  editing: Deliveryman | null,
+): DeliverymanAccountOption[] => {
+  const linkedElsewhere = new Set(
+    deliverymen
+      .filter((d) => d.id !== editing?.id && d.accountId !== null)
+      .map((d) => d.accountId),
+  );
+  const options = accounts
+    .filter((account) => !linkedElsewhere.has(account.id))
+    .map((account) => ({
+      value: String(account.id),
+      label: accountLabel(account),
+    }));
+  const currentId = editing?.accountId ?? null;
+  const currentMissing =
+    currentId !== null && !accounts.some((account) => account.id === currentId);
+  return [
+    NO_ACCOUNT_OPTION,
+    ...(currentMissing
+      ? [{ value: String(currentId), label: `Conta #${currentId}` }]
+      : []),
+    ...options,
+  ];
+};
 
 export const collectRegisteredDocuments = (
   deliverymen: Deliveryman[],
@@ -134,4 +192,5 @@ export const toDeliverymanInput = (
   phone: stripPhone(values.phone),
   cpf: values.cpf ? stripCPF(values.cpf) : undefined,
   numberQualification: values.numberQualification,
+  accountId: values.accountId ? Number(values.accountId) : null,
 });

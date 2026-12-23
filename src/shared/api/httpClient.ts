@@ -32,6 +32,7 @@ const requestNewAccessToken = async (): Promise<string | null> => {
       refreshToken?: string;
     }>(`${API_BASE_URL}${REFRESH_ENDPOINT}`, { refreshToken });
     if (!data?.accessToken) return null;
+    if (session.getRefreshToken() !== refreshToken) return null;
     session.updateTokens(data.accessToken, data.refreshToken);
     return data.accessToken;
   } catch {

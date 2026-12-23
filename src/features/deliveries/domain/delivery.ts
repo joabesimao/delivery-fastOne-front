@@ -1,7 +1,7 @@
 export type DeliveryStatus = "actived" | "delivered" | "finished" | "canceled";
 
 export const DELIVERY_STATUS_LABEL: Record<DeliveryStatus, string> = {
-  actived: "Aguardando aceite",
+  actived: "Pendente",
   delivered: "Em Trânsito",
   finished: "Entregue",
   canceled: "Cancelado",

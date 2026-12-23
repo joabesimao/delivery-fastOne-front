@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  buildAccountOptions,
   collectRegisteredDocuments,
   deliverymanFullName,
   emptyDeliverymanForm,
@@ -22,6 +23,7 @@ const person = (overrides: Partial<Deliveryman> = {}): Deliveryman => ({
   phone: "11999998888",
   cpf: "52998224725",
   numberQualification: "ABC123",
+  accountId: null,
   ...overrides,
 });
 
@@ -33,6 +35,7 @@ const form = (
   phone: "(11)99999-8888",
   cpf: VALID_CPF,
   numberQualification: "ABC123",
+  accountId: "",
   ...overrides,
 });
 
@@ -57,11 +60,70 @@ describe("toDeliverymanFormValues", () => {
       phone: "(11)99999-8888",
       cpf: "529.982.247-25",
       numberQualification: "ABC123",
+      accountId: "",
     });
   });
 
   it("usa CPF vazio quando o entregador não tem CPF", () => {
     expect(toDeliverymanFormValues(person({ cpf: null })).cpf).toBe("");
+  });
+
+  it("converte a conta vinculada para o valor do select", () => {
+    expect(toDeliverymanFormValues(person({ accountId: 12 })).accountId).toBe(
+      "12",
+    );
+  });
+});
+
+describe("buildAccountOptions", () => {
+  const account = (id: number, overrides = {}) => ({
+    id,
+    name: `Conta ${id}`,
+    email: `c${id}@fastone.com`,
+    active: true,
+    ...overrides,
+  });
+
+  it("começa com a opção sem conta e lista as contas livres", () => {
+    expect(buildAccountOptions([account(5)], [], null)).toEqual([
+      { value: "", label: "Sem conta vinculada" },
+      { value: "5", label: "Conta 5 (c5@fastone.com)" },
+    ]);
+  });
+
+  it("esconde contas vinculadas a outro entregador", () => {
+    const others = [person({ id: 2, accountId: 5 })];
+    const values = buildAccountOptions(
+      [account(5), account(6)],
+      others,
+      null,
+    ).map((option) => option.value);
+    expect(values).toEqual(["", "6"]);
+  });
+
+  it("mantém a conta do próprio entregador em edição", () => {
+    const editing = person({ id: 2, accountId: 5 });
+    const values = buildAccountOptions([account(5)], [editing], editing).map(
+      (option) => option.value,
+    );
+    expect(values).toEqual(["", "5"]);
+  });
+
+  it("marca contas inativas", () => {
+    const [, option] = buildAccountOptions(
+      [account(5, { active: false })],
+      [],
+      null,
+    );
+    expect(option.label).toBe("Conta 5 (c5@fastone.com) · inativa");
+  });
+
+  it("mostra a conta atual mesmo antes de a lista de contas chegar", () => {
+    const editing = person({ id: 2, accountId: 9 });
+    expect(buildAccountOptions([], [editing], editing)).toEqual([
+      { value: "", label: "Sem conta vinculada" },
+      { value: "9", label: "Conta #9" },
+    ]);
   });
 });
 
@@ -216,10 +278,15 @@ describe("toDeliverymanInput", () => {
       phone: "11999998888",
       cpf: "52998224725",
       numberQualification: "ABC123",
+      accountId: null,
     });
   });
 
   it("envia cpf undefined quando vazio", () => {
     expect(toDeliverymanInput(form({ cpf: "" })).cpf).toBeUndefined();
+  });
+
+  it("envia o id numérico da conta selecionada", () => {
+    expect(toDeliverymanInput(form({ accountId: "12" })).accountId).toBe(12);
   });
 });

@@ -69,7 +69,7 @@ const UserMenu = ({ user }: { user: SessionUser }) => {
         <MenuItem
           onClick={() => {
             setAnchorEl(null);
-            logout();
+            void logout();
           }}
         >
           <ListItemIcon>

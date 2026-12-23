@@ -5,11 +5,16 @@ import { ROUTES } from "@/shared/config/routes";
 import { OPEN_CREATE_STATE } from "@/shared/lib/hooks/useOpenCreateOnArrival";
 import DeliverymenPage from "./DeliverymenPage";
 
-const { createMock, updateMock, hasRoleMock } = vi.hoisted(() => ({
-  createMock: vi.fn(),
-  updateMock: vi.fn(),
-  hasRoleMock: vi.fn(),
-}));
+const { createMock, updateMock, hasRoleMock, useUsersMock } = vi.hoisted(
+  () => ({
+    createMock: vi.fn(),
+    updateMock: vi.fn(),
+    hasRoleMock: vi.fn(),
+    useUsersMock: vi.fn(),
+  }),
+);
+
+vi.mock("@/features/users", () => ({ useUsers: useUsersMock }));
 
 vi.mock("../../application/deliverymanQueries", () => ({
   useDeliverymen: () => ({
@@ -21,6 +26,7 @@ vi.mock("../../application/deliverymanQueries", () => ({
         phone: "85911112222",
         cpf: "52998224725",
         numberQualification: "11122233344",
+        accountId: 21,
       },
     ],
     isPending: false,
@@ -55,6 +61,22 @@ describe("DeliverymenPage", () => {
     updateMock.mockReset();
     hasRoleMock.mockReset();
     hasRoleMock.mockReturnValue(true);
+    useUsersMock.mockReset();
+    useUsersMock.mockReturnValue({
+      data: [
+        { id: 21, name: "Carlos", email: "carlos@fastone.com", active: true },
+      ],
+      isPending: false,
+    });
+  });
+
+  it("busca só contas de entregador e só para administrador", () => {
+    hasRoleMock.mockReturnValue(false);
+    renderPage();
+    expect(useUsersMock).toHaveBeenCalledWith(
+      { role: "entregador" },
+      { enabled: false },
+    );
   });
 
   it("abre o cadastro ao chegar pelo redirecionamento", () => {
@@ -121,6 +143,7 @@ describe("DeliverymenPage", () => {
           phone: "85911112222",
           cpf: "52998224725",
           numberQualification: "11122233344",
+          accountId: 21,
         },
       }),
     );
