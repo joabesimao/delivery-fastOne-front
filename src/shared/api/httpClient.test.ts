@@ -99,4 +99,22 @@ describe("httpClient", () => {
     expect(session.getAccessToken()).toBeNull();
     expect(window.location.href).toBe("/");
   });
+
+  it("descarta o token renovado quando a sessão foi encerrada durante o refresh", async () => {
+    const adapter = vi.fn<AxiosAdapter>(failWith(401));
+    vi.spyOn(axios, "post").mockImplementation(async () => {
+      session.clear();
+      return {
+        data: { accessToken: "access-novo", refreshToken: "refresh-novo" },
+      };
+    });
+
+    await expect(httpClient.get("/logout", { adapter })).rejects.toMatchObject({
+      response: { status: 401 },
+    });
+
+    expect(session.getAccessToken()).toBeNull();
+    expect(session.getRefreshToken()).toBeNull();
+    expect(adapter).toHaveBeenCalledTimes(1);
+  });
 });
