@@ -154,16 +154,24 @@ describe("collectRegisteredDocuments", () => {
 describe("filterDeliverymen", () => {
   const list = [
     person({ id: 1, name: "João", lastName: "Silva", phone: "11999998888" }),
-    person({ id: 2, name: "Maria", lastName: "Souza", phone: "21988887777" }),
+    person({
+      id: 2,
+      name: "Maria",
+      lastName: "Souza",
+      phone: "21988887777",
+      cpf: null,
+    }),
   ];
 
   it("sem filtros devolve todos", () => {
-    expect(filterDeliverymen(list, { name: "", phone: "" })).toHaveLength(2);
+    expect(
+      filterDeliverymen(list, { name: "", phone: "", cpf: "" }),
+    ).toHaveLength(2);
   });
 
   it("filtra por nome completo ignorando caixa e espaços", () => {
     expect(
-      filterDeliverymen(list, { name: "  joão sil ", phone: "" }).map(
+      filterDeliverymen(list, { name: "  joão sil ", phone: "", cpf: "" }).map(
         (d) => d.id,
       ),
     ).toEqual([1]);
@@ -171,16 +179,24 @@ describe("filterDeliverymen", () => {
 
   it("filtra por telefone ignorando a máscara", () => {
     expect(
-      filterDeliverymen(list, { name: "", phone: "(21) 98888" }).map(
+      filterDeliverymen(list, { name: "", phone: "(21) 98888", cpf: "" }).map(
         (d) => d.id,
       ),
     ).toEqual([2]);
   });
 
+  it("filtra por CPF completo ou parcial e exclui quem não tem CPF", () => {
+    const ids = (cpf: string) =>
+      filterDeliverymen(list, { name: "", phone: "", cpf }).map((d) => d.id);
+    expect(ids(VALID_CPF)).toEqual([1]);
+    expect(ids("982.247")).toEqual([1]);
+    expect(ids("111")).toEqual([]);
+  });
+
   it("combina nome e telefone", () => {
-    expect(filterDeliverymen(list, { name: "maria", phone: "11999" })).toEqual(
-      [],
-    );
+    expect(
+      filterDeliverymen(list, { name: "maria", phone: "11999", cpf: "" }),
+    ).toEqual([]);
   });
 });
 

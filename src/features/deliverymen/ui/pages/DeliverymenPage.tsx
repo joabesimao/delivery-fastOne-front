@@ -43,7 +43,7 @@ const DeliverymenPage = () => {
   });
 
   const [filters, setFilters] = useFiltersFromNavigation<DeliverymanFilters>(
-    (search) => ({ name: search, phone: "" }),
+    (search) => ({ name: search, phone: "", cpf: "" }),
   );
   const openCreateOnArrival = useOpenCreateOnArrival();
   const form = useFormDialogState<Deliveryman>(

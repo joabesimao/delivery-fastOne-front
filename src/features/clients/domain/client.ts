@@ -6,6 +6,7 @@ import {
   stripCPF,
   stripPhone,
 } from "@/shared/lib/masks";
+import { matchesCpf } from "@/shared/lib/search";
 import { isValidHouseNumber } from "./houseNumber";
 
 export interface ClientAddress {
@@ -31,6 +32,7 @@ export type ClientStatusFilter = "all" | "active" | "inactive";
 export interface ClientFilters {
   search: string;
   phone: string;
+  cpf: string;
   city: string;
   status: ClientStatusFilter;
 }
@@ -65,12 +67,13 @@ export const ALL_CLIENTS = "all";
 export const emptyClientFilters = (search = ""): ClientFilters => ({
   search,
   phone: "",
+  cpf: "",
   city: ALL_CLIENTS,
   status: ALL_CLIENTS,
 });
 
 export const hasClientFilters = (filters: ClientFilters): boolean =>
-  Boolean(filters.search || filters.phone) ||
+  Boolean(filters.search || filters.phone || filters.cpf) ||
   filters.city !== ALL_CLIENTS ||
   filters.status !== ALL_CLIENTS;
 
@@ -96,7 +99,13 @@ export const filterClients = (
       filters.status === ALL_CLIENTS ||
       (filters.status === "active") === client.active;
 
-    return matchesName && matchesPhone && matchesCity && matchesStatus;
+    return (
+      matchesName &&
+      matchesPhone &&
+      matchesCpf(filters.cpf, client.cpf) &&
+      matchesCity &&
+      matchesStatus
+    );
   });
 };
 

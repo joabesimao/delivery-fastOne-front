@@ -79,6 +79,23 @@ describe("DeliverymenPage", () => {
     );
   });
 
+  it("filtra a listagem por CPF aplicando a máscara", () => {
+    renderPage();
+    const field = screen.getByLabelText<HTMLInputElement>("Buscar por CPF");
+
+    fireEvent.change(field, { target: { value: "52998224725" } });
+    expect(field.value).toBe("529.982.247-25");
+    expect(screen.getByText("Carlos Melo")).toBeTruthy();
+
+    fireEvent.change(field, { target: { value: "111" } });
+    expect(screen.queryByText("Carlos Melo")).toBeNull();
+    expect(
+      screen.getByText(
+        "Nenhum entregador encontrado para os filtros aplicados.",
+      ),
+    ).toBeTruthy();
+  });
+
   it("abre o cadastro ao chegar pelo redirecionamento", () => {
     renderPage(OPEN_CREATE_STATE);
     expect(
