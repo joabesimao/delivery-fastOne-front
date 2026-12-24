@@ -20,6 +20,7 @@ const SearchField = ({
   value,
   onChange,
   clearable = false,
+  inputMode,
   ...props
 }: SearchFieldProps) => (
   <TextField
@@ -28,6 +29,7 @@ const SearchField = ({
     value={value}
     onChange={(event) => onChange(event.target.value)}
     slotProps={{
+      htmlInput: { inputMode },
       input: {
         startAdornment: (
           <InputAdornment position="start">

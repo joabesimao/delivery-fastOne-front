@@ -1,3 +1,5 @@
+import { stripCPF } from "./masks";
+
 export const normalizeSearch = (value: string) =>
   value
     .normalize("NFD")
@@ -13,4 +15,9 @@ export const matchesSearch = (
   return (
     !term || values.some((value) => normalizeSearch(value ?? "").includes(term))
   );
+};
+
+export const matchesCpf = (search: string, cpf: string | null) => {
+  const term = stripCPF(search);
+  return !term || stripCPF(cpf ?? "").includes(term);
 };

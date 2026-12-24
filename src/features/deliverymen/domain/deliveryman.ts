@@ -6,6 +6,7 @@ import {
   stripCPF,
   stripPhone,
 } from "@/shared/lib/masks";
+import { matchesCpf } from "@/shared/lib/search";
 
 export interface Deliveryman {
   id: number;
@@ -142,6 +143,7 @@ export const collectRegisteredDocuments = (
 export interface DeliverymanFilters {
   name: string;
   phone: string;
+  cpf: string;
 }
 
 export const filterDeliverymen = (
@@ -154,7 +156,8 @@ export const filterDeliverymen = (
     (d) =>
       (!nameTerm ||
         `${d.name} ${d.lastName}`.toLowerCase().includes(nameTerm)) &&
-      (!filters.phone.trim() || stripPhone(d.phone).includes(phoneTerm)),
+      (!filters.phone.trim() || stripPhone(d.phone).includes(phoneTerm)) &&
+      matchesCpf(filters.cpf, d.cpf),
   );
 };
 

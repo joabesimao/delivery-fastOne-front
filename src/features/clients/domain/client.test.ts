@@ -52,6 +52,7 @@ describe("emptyClientFilters e hasClientFilters", () => {
     expect(emptyClientFilters()).toEqual({
       search: "",
       phone: "",
+      cpf: "",
       city: ALL_CLIENTS,
       status: ALL_CLIENTS,
     });
@@ -64,6 +65,7 @@ describe("emptyClientFilters e hasClientFilters", () => {
     expect(hasClientFilters({ ...emptyClientFilters(), phone: "8" })).toBe(
       true,
     );
+    expect(hasClientFilters({ ...emptyClientFilters(), cpf: "5" })).toBe(true);
     expect(hasClientFilters({ ...emptyClientFilters(), city: "Recife" })).toBe(
       true,
     );
@@ -79,6 +81,7 @@ describe("filterClients", () => {
     makeClient({
       id: 2,
       name: "João Souza",
+      cpf: "52998224725",
       phone: "11977776666",
       active: false,
       registerId: 6,
@@ -109,6 +112,12 @@ describe("filterClients", () => {
     expect(ids({ ...emptyClientFilters(), phone: "(11) 97777" })).toEqual([2]);
   });
 
+  it("filtra por CPF completo ou parcial e exclui clientes sem CPF", () => {
+    expect(ids({ ...emptyClientFilters(), cpf: VALID_CPF })).toEqual([2]);
+    expect(ids({ ...emptyClientFilters(), cpf: "529.98" })).toEqual([2]);
+    expect(ids({ ...emptyClientFilters(), cpf: "111" })).toEqual([]);
+  });
+
   it("filtra por cidade e exclui clientes sem endereço", () => {
     expect(ids({ ...emptyClientFilters(), city: "Recife" })).toEqual([1]);
   });
@@ -120,10 +129,22 @@ describe("filterClients", () => {
 
   it("combina filtros", () => {
     expect(
-      ids({ search: "joão", phone: "11", city: "Olinda", status: "inactive" }),
+      ids({
+        search: "joão",
+        phone: "11",
+        cpf: "529",
+        city: "Olinda",
+        status: "inactive",
+      }),
     ).toEqual([2]);
     expect(
-      ids({ search: "joão", phone: "", city: "Recife", status: "all" }),
+      ids({
+        search: "joão",
+        phone: "",
+        cpf: "",
+        city: "Recife",
+        status: "all",
+      }),
     ).toEqual([]);
   });
 });
