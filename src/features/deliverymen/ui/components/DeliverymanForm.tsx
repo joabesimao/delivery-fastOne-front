@@ -3,10 +3,13 @@ import { Grid } from "@mui/material";
 import { Form, Formik } from "formik";
 import { cpfMask, phoneMask, stripCPF } from "@/shared/lib/masks";
 import FormSection from "@/shared/ui/form/FormSection";
+import FormSelectField from "@/shared/ui/form/FormSelectField";
 import FormTextField from "@/shared/ui/form/FormTextField";
 import {
   toDeliverymanInput,
   validateDeliverymanForm,
+  type DeliverymanAccountOption,
+  type DeliverymanAccountsStatus,
   type DeliverymanFormValues,
   type DeliverymanInput,
   type RegisteredDocuments,
@@ -14,9 +17,19 @@ import {
 
 const onlyDigits = (value: string) => value.replace(/\D/g, "");
 
+const ACCOUNT_HELPER_TEXT: Record<DeliverymanAccountsStatus, string> = {
+  loading: "Carregando contas de entregador...",
+  error:
+    "Não foi possível carregar as contas de entregador. Recarregue a página para tentar de novo.",
+  ready:
+    "Conta que o entregador usa no app. Sem ela, ele não vê nenhum pedido.",
+};
+
 interface DeliverymanFormProps {
   initialValues: DeliverymanFormValues;
   registeredDocuments: RegisteredDocuments;
+  accountOptions: DeliverymanAccountOption[];
+  accountsStatus?: DeliverymanAccountsStatus;
   onSubmit: (input: DeliverymanInput) => Promise<boolean>;
   requireCpf?: boolean;
   children: (form: { fields: ReactNode; submitting: boolean }) => ReactNode;
@@ -25,6 +38,8 @@ interface DeliverymanFormProps {
 const DeliverymanForm = ({
   initialValues,
   registeredDocuments,
+  accountOptions,
+  accountsStatus = "ready",
   onSubmit,
   requireCpf = true,
   children,
@@ -92,6 +107,16 @@ const DeliverymanForm = ({
                     slotProps={{
                       htmlInput: { maxLength: 12, inputMode: "numeric" },
                     }}
+                  />
+                </Grid>
+                <Grid size={{ xs: 12 }}>
+                  <FormSelectField
+                    name="accountId"
+                    label="Conta de acesso"
+                    options={accountOptions}
+                    disabled={accountsStatus === "loading"}
+                    slotProps={{ select: { displayEmpty: true } }}
+                    helperText={ACCOUNT_HELPER_TEXT[accountsStatus]}
                   />
                 </Grid>
               </Grid>

@@ -14,25 +14,25 @@ type ThemeTokens = {
 };
 
 const lightTokens: ThemeTokens = {
-  background: "#F5F7FB",
+  background: "#E8ECF3",
   surface: "#FFFFFF",
   inputBackground: "#FFFFFF",
-  inputBorder: "#E4E4E7",
-  border: "#E5E7EB",
+  inputBorder: "#D4D9E2",
+  border: "#D9DEE7",
   textPrimary: COLORS.ink,
-  textSecondary: "#666670",
-  shadow: "0 4px 10px rgba(0, 0, 0, 0.06)",
+  textSecondary: "#5B6170",
+  shadow: "0 1px 2px rgba(16, 24, 40, 0.06), 0 2px 6px rgba(16, 24, 40, 0.08)",
 };
 
 const darkTokens: ThemeTokens = {
-  background: "#0B1220",
-  surface: "#111827",
-  inputBackground: "#111827",
-  inputBorder: "rgba(255, 255, 255, 0.16)",
-  border: "rgba(255, 255, 255, 0.08)",
+  background: "#070B14",
+  surface: "#131C2E",
+  inputBackground: "#0F1726",
+  inputBorder: "rgba(148, 163, 184, 0.24)",
+  border: "rgba(148, 163, 184, 0.16)",
   textPrimary: "#E5E7EB",
   textSecondary: "#9CA3AF",
-  shadow: "0 4px 12px rgba(0, 0, 0, 0.45)",
+  shadow: "0 1px 2px rgba(0, 0, 0, 0.5), 0 4px 12px rgba(0, 0, 0, 0.35)",
 };
 
 const getTokens = (mode: ThemeMode) =>
@@ -140,6 +140,7 @@ const createAppTheme = (mode: ThemeMode) => {
         styleOverrides: {
           root: {
             borderRadius: 4,
+            border: `1px solid ${tokens.border}`,
             boxShadow: tokens.shadow,
           },
         },

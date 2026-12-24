@@ -73,7 +73,7 @@ describe("DeliveryReportsPage", () => {
     ).toBe("50");
     expect(
       screen
-        .getByRole("meter", { name: "Aguardando aceite" })
+        .getByRole("meter", { name: "Pendente" })
         .getAttribute("aria-valuenow"),
     ).toBe("25");
     expect(screen.getByText("2 pedido(s) · 50%")).toBeTruthy();

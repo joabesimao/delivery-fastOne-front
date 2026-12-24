@@ -6,6 +6,7 @@ import {
   useSurfaceInputSx,
 } from "@/shared/theme/useSurfaceColors";
 import CreateButton from "@/shared/ui/CreateButton";
+import CpfSearchFilter from "@/shared/ui/data-table/CpfSearchFilter";
 import type { DataTableColumn } from "@/shared/ui/data-table/DataTable";
 import IdChip from "@/shared/ui/data-table/IdChip";
 import RowActions from "@/shared/ui/data-table/RowActions";
@@ -106,7 +107,7 @@ const DeliverymenPanel = ({
     },
   ];
 
-  const hasFilters = Boolean(filters.name || filters.phone);
+  const hasFilters = Boolean(filters.name || filters.phone || filters.cpf);
 
   return (
     <SurfacePanel
@@ -139,6 +140,10 @@ const DeliverymenPanel = ({
               sx={inputSx}
             />
           </SurfaceFilter>
+          <CpfSearchFilter
+            value={filters.cpf}
+            onChange={(cpf) => onFiltersChange({ cpf })}
+          />
           <SurfaceFilter label="Ordenar" minWidth={160}>
             <SortOrderSelect
               value={sortOrder}

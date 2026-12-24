@@ -36,3 +36,23 @@ describe("authRepository.login", () => {
     await expect(authRepository.login("a", "b")).rejects.toBe(error);
   });
 });
+
+describe("authRepository.logout", () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+  });
+
+  it("envia POST /logout", async () => {
+    vi.mocked(httpClient.post).mockResolvedValue({ data: null });
+
+    await authRepository.logout();
+
+    expect(httpClient.post).toHaveBeenCalledWith("/logout");
+  });
+
+  it("propaga o erro para quem chamou decidir", async () => {
+    const error = new Error("offline");
+    vi.mocked(httpClient.post).mockRejectedValue(error);
+    await expect(authRepository.logout()).rejects.toBe(error);
+  });
+});

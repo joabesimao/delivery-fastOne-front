@@ -13,10 +13,14 @@ const useInvalidateUsers = () => {
   return () => queryClient.invalidateQueries({ queryKey: userKeys.all });
 };
 
-export const useUsers = (params: Record<string, string>) =>
+export const useUsers = (
+  params: Record<string, string>,
+  { enabled = true }: { enabled?: boolean } = {},
+) =>
   useQuery({
     queryKey: userKeys.list(params),
     queryFn: () => usersRepository.list(params),
+    enabled,
   });
 
 export const useCreateUser = () => {

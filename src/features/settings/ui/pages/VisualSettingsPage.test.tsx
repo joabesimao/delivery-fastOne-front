@@ -17,35 +17,34 @@ const renderPage = (mode: ThemeMode) => {
 };
 
 describe("VisualSettingsPage", () => {
-  it("marca o tema atual", () => {
+  it("mostra o switch ligado no modo escuro", () => {
     renderPage("dark");
 
-    expect(screen.getByText("Modo escuro ativado")).toBeTruthy();
-    expect(
-      screen
-        .getByRole("button", { name: "Escuro" })
-        .getAttribute("aria-pressed"),
-    ).toBe("true");
-    expect(
-      screen
-        .getByRole("button", { name: "Claro" })
-        .getAttribute("aria-pressed"),
-    ).toBe("false");
+    const themeSwitch = screen.getByRole<HTMLInputElement>("switch", {
+      name: "Modo escuro",
+    });
+    expect(themeSwitch.checked).toBe(true);
+    expect(screen.getByText("Ativado")).toBeTruthy();
   });
 
-  it("troca o tema ao escolher a outra opção", () => {
-    const { toggleMode } = renderPage("light");
+  it("mostra o switch desligado no modo claro", () => {
+    renderPage("light");
 
-    fireEvent.click(screen.getByRole("button", { name: "Escuro" }));
-
-    expect(toggleMode).toHaveBeenCalledTimes(1);
+    const themeSwitch = screen.getByRole<HTMLInputElement>("switch", {
+      name: "Modo escuro",
+    });
+    expect(themeSwitch.checked).toBe(false);
+    expect(screen.getByText("Desativado")).toBeTruthy();
   });
 
-  it("não troca o tema ao clicar na opção já escolhida", () => {
-    const { toggleMode } = renderPage("light");
+  it.each<ThemeMode>(["light", "dark"])(
+    "alterna o tema ao clicar no switch a partir do modo %s",
+    (mode) => {
+      const { toggleMode } = renderPage(mode);
 
-    fireEvent.click(screen.getByRole("button", { name: "Claro" }));
+      fireEvent.click(screen.getByRole("switch", { name: "Modo escuro" }));
 
-    expect(toggleMode).not.toHaveBeenCalled();
-  });
+      expect(toggleMode).toHaveBeenCalledTimes(1);
+    },
+  );
 });

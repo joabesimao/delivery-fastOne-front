@@ -8,6 +8,7 @@ import {
 } from "@/shared/theme/useSurfaceColors";
 import CreateButton from "@/shared/ui/CreateButton";
 import ActionIconButton from "@/shared/ui/data-table/ActionIconButton";
+import CpfSearchFilter from "@/shared/ui/data-table/CpfSearchFilter";
 import type { DataTableColumn } from "@/shared/ui/data-table/DataTable";
 import RowActions from "@/shared/ui/data-table/RowActions";
 import StatusChip from "@/shared/ui/data-table/StatusChip";
@@ -182,6 +183,10 @@ const ClientsPanel = ({
               sx={inputSx}
             />
           </SurfaceFilter>
+          <CpfSearchFilter
+            value={filters.cpf}
+            onChange={(cpf) => onFiltersChange({ cpf })}
+          />
           <SurfaceFilter label="Cidades" minWidth={160}>
             <FormControl size="small" fullWidth>
               <Select

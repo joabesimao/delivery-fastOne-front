@@ -1,42 +1,27 @@
-import DarkModeOutlinedIcon from "@mui/icons-material/DarkModeOutlined";
-import LightModeOutlinedIcon from "@mui/icons-material/LightModeOutlined";
+import { Stack, Typography } from "@mui/material";
 import useThemeMode from "@/shared/theme/useThemeMode";
-import type { ThemeMode } from "@/shared/theme/ThemeModeContext";
-import SegmentedToggle, {
-  type SegmentedOption,
-} from "@/shared/ui/SegmentedToggle";
+import PillSwitch from "@/shared/ui/PillSwitch";
 import SettingRow from "../components/SettingRow";
 import SettingsPanel from "../components/SettingsPanel";
 import ThemeModeIcon from "../components/ThemeModeIcon";
 
-const THEME_OPTIONS: SegmentedOption<ThemeMode>[] = [
-  {
-    value: "light",
-    label: (
-      <>
-        <LightModeOutlinedIcon sx={{ fontSize: 18 }} />
-        Claro
-      </>
-    ),
-  },
-  {
-    value: "dark",
-    label: (
-      <>
-        <DarkModeOutlinedIcon sx={{ fontSize: 18 }} />
-        Escuro
-      </>
-    ),
-  },
-];
+const ModeLabel = ({ text, active }: { text: string; active: boolean }) => (
+  <Typography
+    aria-hidden
+    sx={{
+      fontSize: 13,
+      fontWeight: 700,
+      whiteSpace: "nowrap",
+      color: active ? "text.primary" : "text.secondary",
+    }}
+  >
+    {text}
+  </Typography>
+);
 
 const VisualSettingsPage = () => {
   const { mode, toggleMode } = useThemeMode();
   const dark = mode === "dark";
-
-  const handleChange = (next: ThemeMode) => {
-    if (next !== mode) toggleMode();
-  };
 
   return (
     <SettingsPanel
@@ -45,15 +30,19 @@ const VisualSettingsPage = () => {
     >
       <SettingRow
         icon={<ThemeModeIcon dark={dark} size={24} />}
-        title="Tema do sistema"
-        description={dark ? "Modo escuro ativado" : "Modo claro ativado"}
-        action={() => (
-          <SegmentedToggle
-            label="Tema do sistema"
-            value={mode}
-            options={THEME_OPTIONS}
-            onChange={handleChange}
-          />
+        title="Modo escuro"
+        description={dark ? "Ativado" : "Desativado"}
+        action={({ titleId, descriptionId }) => (
+          <Stack direction="row" spacing={1.5} alignItems="center">
+            <ModeLabel text="Claro" active={!dark} />
+            <PillSwitch
+              checked={dark}
+              onChange={toggleMode}
+              labelledBy={titleId}
+              describedBy={descriptionId}
+            />
+            <ModeLabel text="Escuro" active={dark} />
+          </Stack>
         )}
       />
     </SettingsPanel>

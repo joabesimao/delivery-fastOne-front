@@ -58,7 +58,7 @@ describe("LiveDeliveriesCard", () => {
 
     const rows = screen.getAllByRole("row").slice(1);
     expect(rows).toHaveLength(2);
-    expect(within(rows[0]).getByText("Aguardando aceite")).toBeTruthy();
+    expect(within(rows[0]).getByText("Pendente")).toBeTruthy();
     expect(within(rows[0]).getByText("Ana Souza")).toBeTruthy();
     expect(within(rows[1]).getByText("Entregue")).toBeTruthy();
     expect(within(rows[1]).getByText("Não atribuído")).toBeTruthy();
@@ -90,7 +90,7 @@ describe("LiveDeliveriesCard", () => {
 
     expect(options).toEqual([
       "Todos os status",
-      "Aguardando aceite",
+      "Pendente",
       "Em Trânsito",
       "Entregue",
       "Cancelado",

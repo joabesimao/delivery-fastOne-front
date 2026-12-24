@@ -9,7 +9,9 @@ import { ADMIN_ROLES } from "@/shared/session/roles";
 import { session } from "@/shared/session/session";
 import ConfirmDialog from "@/shared/ui/dialogs/ConfirmDialog";
 import { useActionFeedback } from "@/shared/ui/feedback/useActionFeedback";
+import { useUsers } from "@/features/users";
 import {
+  buildAccountOptions,
   collectRegisteredDocuments,
   filterDeliverymen,
   type Deliveryman,
@@ -26,6 +28,8 @@ import DeliverymanDetailsDialog from "../components/DeliverymanDetailsDialog";
 import DeliverymanFormDialog from "../components/DeliverymanFormDialog";
 import DeliverymenPanel from "../components/DeliverymenPanel";
 
+const DELIVERYMAN_ACCOUNTS_FILTER = { role: "entregador" };
+
 const DeliverymenPage = () => {
   const runWithFeedback = useActionFeedback();
   const canManage = session.hasRole(ADMIN_ROLES);
@@ -34,9 +38,12 @@ const DeliverymenPage = () => {
   const createDeliveryman = useCreateDeliveryman();
   const updateDeliveryman = useUpdateDeliveryman();
   const deleteDeliveryman = useDeleteDeliveryman();
+  const accountsQuery = useUsers(DELIVERYMAN_ACCOUNTS_FILTER, {
+    enabled: canManage,
+  });
 
   const [filters, setFilters] = useFiltersFromNavigation<DeliverymanFilters>(
-    (search) => ({ name: search, phone: "" }),
+    (search) => ({ name: search, phone: "", cpf: "" }),
   );
   const openCreateOnArrival = useOpenCreateOnArrival();
   const form = useFormDialogState<Deliveryman>(
@@ -61,6 +68,11 @@ const DeliverymenPage = () => {
   const registeredDocuments = useMemo(
     () => collectRegisteredDocuments(deliverymen, editingId),
     [deliverymen, editingId],
+  );
+  const accountOptions = useMemo(
+    () =>
+      buildAccountOptions(accountsQuery.data ?? [], deliverymen, form.record),
+    [accountsQuery.data, deliverymen, form.record],
   );
 
   const handleSubmit = async (input: DeliverymanInput) => {
@@ -130,6 +142,14 @@ const DeliverymenPage = () => {
         busy={createDeliveryman.isPending || updateDeliveryman.isPending}
         deliveryman={form.record}
         registeredDocuments={registeredDocuments}
+        accountOptions={accountOptions}
+        accountsStatus={
+          accountsQuery.isError
+            ? "error"
+            : accountsQuery.isPending
+              ? "loading"
+              : "ready"
+        }
         onSubmit={handleSubmit}
         onClose={form.close}
       />

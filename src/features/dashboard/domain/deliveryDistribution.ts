@@ -33,7 +33,7 @@ export const summarizeDistribution = (deliveries: Delivery[]) => {
     finished,
     overall: [
       { name: "Finalizadas", value: finished },
-      { name: "Pendentes", value: Math.max(total - finished, 0) },
+      { name: "Em aberto", value: Math.max(total - finished, 0) },
       ...(canceled > 0 ? [{ name: "Cancelados", value: canceled }] : []),
     ],
   };

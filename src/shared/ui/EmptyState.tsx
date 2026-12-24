@@ -15,6 +15,8 @@ const EmptyState = ({ title, description, action, icon }: EmptyStateProps) => {
       sx={{
         p: { xs: 3, sm: 5 },
         borderRadius: 4,
+        border: 1,
+        borderColor: "divider",
         display: "grid",
         placeItems: "center",
         textAlign: "center",
