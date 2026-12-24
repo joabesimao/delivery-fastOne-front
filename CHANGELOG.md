@@ -1,3 +1,19 @@
+# [1.1.0](https://github.com/joabesimao/delivery-fastOne-front/compare/1.0.0...1.1.0) (2026-12-24)
+
+
+### Bug Fixes
+
+* **deliveries:** trocar o rótulo "Aguardando aceite" por "Pendente" ([62f7ddd](https://github.com/joabesimao/delivery-fastOne-front/commit/62f7ddd5d4ed0be7aa3900def16089d7bbe62696))
+
+
+### Features
+
+* **auth:** revogar o refresh token no backend ao sair ([a6ee78a](https://github.com/joabesimao/delivery-fastOne-front/commit/a6ee78aeca632cb51cee13d0649051c0d06589cf))
+* **deliverymen:** vincular a conta de acesso no cadastro do entregador ([f25a98b](https://github.com/joabesimao/delivery-fastOne-front/commit/f25a98b2ab3e060d5099d1d0a3f376cc20f9c8d9))
+* **listagens:** filtrar clientes e entregadores por CPF ([4a28023](https://github.com/joabesimao/delivery-fastOne-front/commit/4a280231871d1c36debfc8a0c29bb3fdbf067460))
+* **settings:** trocar o tema por um switch nas configurações ([404dc6e](https://github.com/joabesimao/delivery-fastOne-front/commit/404dc6eb30372226974acee53ab033c782a94b8a))
+* **theme:** usar modo escuro como padrão e dar mais contraste aos cards ([02ce101](https://github.com/joabesimao/delivery-fastOne-front/commit/02ce1012198bdff49cb077dc72fdf91cf8110b6e)), closes [#E8ECF3](https://github.com/joabesimao/delivery-fastOne-front/issues/E8ECF3) [#131C2E](https://github.com/joabesimao/delivery-fastOne-front/issues/131C2E)
+
 # 1.0.0 (2026-12-18)
 
 
