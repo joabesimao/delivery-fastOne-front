@@ -12,8 +12,6 @@ import {
   useMediaQuery,
   useTheme,
 } from "@mui/material";
-import DarkModeOutlinedIcon from "@mui/icons-material/DarkModeOutlined";
-import LightModeOutlinedIcon from "@mui/icons-material/LightModeOutlined";
 import MenuRoundedIcon from "@mui/icons-material/MenuRounded";
 import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
 import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
@@ -24,7 +22,6 @@ import { GlobalSearch } from "@/features/search";
 import { ROUTES } from "@/shared/config/routes";
 import { useRefreshActiveQueries } from "@/shared/lib/query/useRefreshActiveQueries";
 import { session } from "@/shared/session/session";
-import useThemeMode from "@/shared/theme/useThemeMode";
 import { buildNavItems } from "./navigation/navItems";
 import SideNav, {
   SIDENAV_COLLAPSED_WIDTH,
@@ -43,7 +40,6 @@ const AppShell = ({ children }: { children?: ReactNode }) => {
   const isRail = isDesktop && canHover;
   const title = useRouteTitle();
   const isDark = theme.palette.mode === "dark";
-  const { mode, toggleMode } = useThemeMode();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [sessionUser] = useState(session.getUser);
   const { chatUnreadCount } = useNotifications();
@@ -122,19 +118,6 @@ const AppShell = ({ children }: { children?: ReactNode }) => {
             <Tooltip title="Configurações">
               <IconButton onClick={() => navigate(ROUTES.visualSettings)}>
                 <SettingsOutlinedIcon />
-              </IconButton>
-            </Tooltip>
-            <Tooltip
-              title={
-                mode === "dark" ? "Ativar modo claro" : "Ativar modo escuro"
-              }
-            >
-              <IconButton onClick={toggleMode}>
-                {mode === "dark" ? (
-                  <LightModeOutlinedIcon />
-                ) : (
-                  <DarkModeOutlinedIcon />
-                )}
               </IconButton>
             </Tooltip>
             <UserMenu user={sessionUser} />
