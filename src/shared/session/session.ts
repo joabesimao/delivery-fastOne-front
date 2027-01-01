@@ -8,6 +8,8 @@ const KEYS = {
   role: "currentUserRole",
 } as const;
 
+export const DEMO_ACCESS_TOKEN = "demo-session";
+
 export interface SessionUser {
   email: string;
   name: string;
@@ -26,6 +28,8 @@ export const session = {
   getRefreshToken: (): string | null => storage.get(KEYS.refreshToken),
 
   isAuthenticated: (): boolean => Boolean(storage.get(KEYS.accessToken)),
+
+  isDemo: (): boolean => storage.get(KEYS.accessToken) === DEMO_ACCESS_TOKEN,
 
   getUser: (): SessionUser => ({
     email: storage.get(KEYS.email) ?? "",
