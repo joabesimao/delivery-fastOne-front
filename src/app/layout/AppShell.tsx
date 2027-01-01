@@ -1,6 +1,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
+  Alert,
   AppBar,
   Box,
   Drawer,
@@ -165,6 +166,12 @@ const AppShell = ({ children }: { children?: ReactNode }) => {
         }}
       >
         <Box sx={{ maxWidth: 1600, mx: "auto", width: "100%" }}>
+          {session.isDemo() && (
+            <Alert severity="info" sx={{ mb: 2 }}>
+              Demonstração com dados fictícios. Você pode criar, editar e
+              excluir à vontade: tudo volta ao início ao recarregar a página.
+            </Alert>
+          )}
           {children ?? <Outlet />}
         </Box>
       </Box>
