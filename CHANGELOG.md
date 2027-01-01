@@ -1,3 +1,10 @@
+# [1.3.0](https://github.com/joabesimao/delivery-fastOne-front/compare/1.2.0...1.3.0) (2027-01-01)
+
+
+### Features
+
+* **demo:** adicionar modo demonstração com dados fictícios ([4877ca6](https://github.com/joabesimao/delivery-fastOne-front/commit/4877ca66db231346d7f4927180fde28386fe195d))
+
 # [1.2.0](https://github.com/joabesimao/delivery-fastOne-front/compare/1.1.0...1.2.0) (2027-01-01)
 
 
