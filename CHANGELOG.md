@@ -1,3 +1,10 @@
+# [1.2.0](https://github.com/joabesimao/delivery-fastOne-front/compare/1.1.0...1.2.0) (2027-01-01)
+
+
+### Features
+
+* **security:** adicionar cabeçalhos de segurança na Vercel ([7565da7](https://github.com/joabesimao/delivery-fastOne-front/commit/7565da7502565b393d1c26655b3957ac327114b2))
+
 # [1.1.0](https://github.com/joabesimao/delivery-fastOne-front/compare/1.0.0...1.1.0) (2026-12-24)
 
 
