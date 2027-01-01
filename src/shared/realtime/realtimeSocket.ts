@@ -49,10 +49,15 @@ export type DeliveryChangedEvent = {
 
 let socketInstance: Socket | null = null;
 let activeToken: string | null = null;
+let createDemoSocket: (() => Socket) | null = null;
 // session:ready só chega na conexão; guardado para quem montar depois.
 let lastSessionReady: RealtimeSessionReady | null = null;
 // Quem guarda listeners no socket precisa saber quando ele é recriado (ex.: token renovado).
 const socketChangeListeners = new Set<(socket: Socket | null) => void>();
+
+export const provideDemoSocket = (factory: () => Socket): void => {
+  createDemoSocket = factory;
+};
 
 const notifySocketChange = (socket: Socket | null): void => {
   socketChangeListeners.forEach((listener) => listener(socket));
@@ -77,6 +82,14 @@ const resolveRealtimeUrl = (): string => {
   }
 };
 
+const openApiSocket = (token: string): Socket =>
+  io(resolveRealtimeUrl(), {
+    path: "/socket.io",
+    transports: ["websocket", "polling"],
+    // Lido a cada (re)conexão: reconectar depois de renovar o token usa o token novo.
+    auth: (cb) => cb({ token: session.getAccessToken() ?? token }),
+  });
+
 // Socket atual sem criar um novo (para useSyncExternalStore).
 export const peekRealtimeSocket = (): Socket | null => socketInstance;
 
@@ -95,12 +108,8 @@ export const getRealtimeSocket = (): Socket | null => {
     socketInstance.disconnect();
   }
 
-  const socket = io(resolveRealtimeUrl(), {
-    path: "/socket.io",
-    transports: ["websocket", "polling"],
-    // Lido a cada (re)conexão: reconectar depois de renovar o token usa o token novo.
-    auth: (cb) => cb({ token: session.getAccessToken() ?? token }),
-  });
+  const socket = session.isDemo() ? createDemoSocket?.() : openApiSocket(token);
+  if (!socket) return null;
 
   socket.on("session:ready", (payload: RealtimeSessionReady) => {
     lastSessionReady = payload;
